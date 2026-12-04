@@ -14,7 +14,7 @@ export default function Contact() {
       <h1>Support</h1>
       <p className="lede">If Top Loader behaves unexpectedly, open an issue with your framework version, the loader configuration, and a minimal reproduction.</p>
       <div className="hero-actions">
-        <a className="button primary" href="https://github.com/Shavaiz-Ali/next-top-loader/issues">GitHub issues</a>
+        <a className="button primary" href="https://github.com/Shavaiz-Ali/top-loader/issues">GitHub issues</a>
         <Link className="button secondary" href="/docs">Read the documentation</Link>
       </div>
     </section>

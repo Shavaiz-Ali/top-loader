@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   robots: isPreview ? { index: false, follow: true } : undefined,
 };
 
-const repository = 'https://github.com/Shavaiz-Ali/next-top-loader';
+const repository = 'https://github.com/Shavaiz-Ali/top-loader';
 const restoreTheme = `try {
   const theme = localStorage.getItem('loadline-theme');
   if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;

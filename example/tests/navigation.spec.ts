@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const routes = [
-  { path: '/', link: 'Routebar home', heading: 'One progress bar. Any framework.' },
-  { path: '/about', link: 'About', heading: 'About Routebar' },
+  { path: '/', link: 'Top Loader home', heading: 'Top Loader for JavaScript' },
+  { path: '/about', link: 'About', heading: 'About Top Loader' },
   { path: '/demo', link: 'Playground', heading: 'Playground' },
   { path: '/contact', link: 'Support', heading: 'Support' },
   { path: '/docs', link: 'Docs', heading: 'Get started' },

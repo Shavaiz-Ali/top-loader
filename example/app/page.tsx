@@ -1,47 +1,48 @@
 import Link from 'next/link';
 import { Copy } from './components/copy';
 import { HeroPreview } from './components/hero-preview';
+import { overview } from './docs/navigation';
+import { DocsArticle, DocsShell } from './docs/shell';
+import { pageMetadata } from './seo';
 
-const install = 'npm install @shavaizali/routebar';
+export const metadata = pageMetadata(
+  '/',
+  'Top Loader for JavaScript, Next.js, and React',
+  'Add a top loading progress bar for page navigation and async work. Use Top Loader with JavaScript, Next.js, React, Vue Router, or Angular Router.',
+);
+
+const install = 'npm install @shavaizali/top-loader';
 const integrations = [
-  ['JavaScript', 'javascript', 'JS', 'javascript'],
-  ['React', 'react', 'Re', 'react'],
-  ['Next.js', 'next', 'N', 'next'],
-  ['Vue', 'vue', 'V', 'vue'],
-  ['Angular', 'angular', 'A', 'angular'],
-  ['SvelteKit', 'svelte', 'S', 'svelte'],
-  ['Solid', 'solid', 'So', 'solid'],
+  ['JavaScript', 'javascript'],
+  ['React', 'react'],
+  ['Next.js', 'next'],
+  ['Vue', 'vue'],
+  ['Angular', 'angular'],
+  ['SvelteKit', 'svelte'],
+  ['Solid', 'solid'],
 ];
 
 export default function Home() {
   return (
-    <>
-      <section className="shell hero" aria-labelledby="hero-heading">
-        <div className="hero-copy">
-          <p className="eyebrow">Open-source JavaScript library</p>
-          <h1 id="hero-heading">One progress bar.<br /><em>Any framework.</em></h1>
-          <p className="hero-description">Give users instant feedback during navigation and async work. Use a router integration or plug the JavaScript core into your own app.</p>
-          <div className="hero-actions">
-            <Link className="button primary" href="/docs">Get started</Link>
-            <Link className="button secondary" href="/demo">Try the playground</Link>
-          </div>
-          <div className="install-line"><span aria-hidden="true">$</span><code>{install}</code><Copy text={install} label="Copy install command" /></div>
-        </div>
+    <DocsShell>
+      <DocsArticle entry={overview} category="Overview" heading="Top Loader for JavaScript">
+        <p className="lede">Add a progress bar for page navigation, requests, and uploads. Top Loader works with plain JavaScript and includes integrations for Next.js, React, Vue Router, and Angular Router.</p>
+        <h2 id="how-it-works">How Top Loader works</h2>
+        <p>The bar starts as soon as work begins and advances while you wait. Let it advance automatically when the duration is unknown, or set the percentage yourself when you can measure progress.</p>
+        <h2 id="install">Installation</h2>
+        <p>Install the package and import its stylesheet once in your app. The <Link href="/docs#install">installation guide</Link> also covers installing from a local checkout.</p>
+        <div className="install-line"><span aria-hidden="true">$</span><code>{install}</code><Copy text={install} label="Copy install command" /></div>
+        <h2 id="first-run">Run the live example</h2>
+        <p>Run a simulated request to see how the bar behaves while an operation is pending.</p>
         <HeroPreview />
-      </section>
-      <section className="shell integrations" aria-labelledby="integrations-heading">
-        <div className="section-heading"><h2 id="integrations-heading">Choose your stack</h2><Link href="/docs">Browse all guides</Link></div>
-        <div className="framework-grid">
-          {integrations.map(([name, slug, mark, style]) => (
-            <Link key={slug} href={`/docs/${slug}`} prefetch={false}><span className={`framework-mark ${style}`} aria-hidden="true">{mark}</span>{name}</Link>
-          ))}
-        </div>
-      </section>
-      <section className="shell capabilities" aria-label="Routebar capabilities">
-        <article><h2>Connect to your router</h2><p>Show progress during navigation, including programmatic redirects and canceled transitions where your router exposes those events.</p><Link className="text-link" href="/docs#frameworks">Find your integration</Link></article>
-        <article><h2>Track any async task</h2><p>Wrap a request or control progress directly. Overlapping operations keep the bar visible until the last one settles.</p><Link className="text-link" href="/docs/api#methods">Read the core API</Link></article>
-        <article><h2>Customize the loader</h2><p>Set the color, height, and easing. The default stylesheet respects reduced-motion preferences.</p><Link className="text-link" href="/demo">Open the playground</Link></article>
-      </section>
-    </>
+        <h2 id="frameworks">Frameworks</h2>
+        <p>Use the JavaScript core directly or follow a guide for your framework.</p>
+        <ul className="framework-links">
+          {integrations.map(([name, slug]) => <li key={slug}><Link href={`/docs/${slug}`} prefetch={false}>{name}</Link></li>)}
+        </ul>
+        <h2 id="reference">Customization and API</h2>
+        <p>Use the <Link href="/demo">interactive playground</Link> to try different settings, then look up the <Link href="/docs/api">API reference</Link> or style the bar with <Link href="/docs/styling">custom CSS</Link>.</p>
+      </DocsArticle>
+    </DocsShell>
   );
 }

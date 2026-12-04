@@ -1,8 +1,8 @@
 import { NavigationCancel, NavigationEnd, NavigationError, NavigationSkipped, NavigationStart, type Router } from '@angular/router';
-import type { Routebar } from './core.js';
+import type { Loadline } from './core.js';
 
 /** Subscribe to Angular Router events and return a cleanup function. */
-export function attachAngularRouter(router: Router, loader: Routebar): () => void {
+export function attachAngularRouter(router: Router, loader: Loadline): () => void {
   let active: { id: number; end: () => void } | undefined;
 
   const subscription = router.events.subscribe((event) => {

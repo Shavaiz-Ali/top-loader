@@ -1,6 +1,9 @@
 import { Code } from '../../components/code';
+import { api } from '../navigation';
+import { DocsArticle } from '../shell';
+import { pageMetadata } from '../../seo';
 
-export const metadata = { title: 'API reference' };
+export const metadata = pageMetadata(api.href, 'API Reference', api.description);
 
 const methods = [
   ['start()', 'Start or restart manual loading at the configured initial position.'],
@@ -26,15 +29,15 @@ const options = [
   ['zIndex', '9999', 'Stacking order of the indicator.'],
   ['label', 'Loading', 'Accessible label for the core progress bar.'],
   ['target', 'document.body', 'Optional parent for the core indicator. Use CSS to change its positioning.'],
+  ['className', '—', 'Custom CSS class for the bar.'],
+  ['spinnerClassName', '—', 'Custom CSS class for the spinner.'],
 ];
 
 export default function Api() {
   return (
-    <>
-      <p className="eyebrow">Reference</p>
-      <h1>API reference</h1>
+    <DocsArticle entry={api} category="Reference">
       <p className="lede">Create one loader for your app or mount independent instances in different parts of the page.</p>
-      <Code name="TypeScript" code={'import { createRoutebar, type RoutebarOptions } from \'@shavaizali/routebar\';\n\nconst options: RoutebarOptions = { speed: 160, showSpinner: false };\nconst bar = createRoutebar(options);'} />
+      <Code name="TypeScript" code={'import { createTopLoader, type TopLoaderOptions } from \'@shavaizali/top-loader\';\n\nconst options: TopLoaderOptions = { speed: 160, showSpinner: false };\nconst bar = createTopLoader(options);'} />
       <h2 id="methods">Core methods</h2>
       <div className="table-scroll"><table><thead><tr><th scope="col">Method</th><th scope="col">Behavior</th></tr></thead>
         <tbody>{methods.map(([name, description]) => <tr key={name}><td><code>{name}</code></td><td>{description}</td></tr>)}</tbody>
@@ -44,10 +47,10 @@ export default function Api() {
         <tbody>{options.map(([name, value, description]) => <tr key={name}><td><code>{name}</code></td><td><code>{value}</code></td><td>{description}</td></tr>)}</tbody>
       </table></div>
       <h2 id="react">React and Next.js APIs</h2>
-      <p>Use <code>LoaderProvider</code> and <code>TopLoader</code> from the framework entry. The component accepts the appearance options above through props, up to <code>zIndex</code>.</p>
+      <p>Use <code>LoaderProvider</code> and <code>TopLoader</code> from the framework entry. The component accepts the appearance options and both custom CSS classes.</p>
       <p><code>useLoader()</code> exposes <code>startLoader()</code>, <code>stopLoader()</code>, and <code>setProgress(percent)</code>. <code>useTopLoader()</code> also exposes the visible <code>isLoading</code> and <code>progress</code>.</p>
       <h2 id="cleanup">Cleanup</h2>
       <p>Router adapters return an unsubscribe function. Call it before destroying the associated loader so the router can release its handlers.</p>
-    </>
+    </DocsArticle>
   );
 }

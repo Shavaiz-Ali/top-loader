@@ -2,9 +2,9 @@ import '@angular/compiler';
 import { Component, inject, provideAppInitializer, provideZonelessChangeDetection } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideRouter, Router, RouterOutlet, withHashLocation } from '@angular/router';
-import { createRoutebar } from '@shavaizali/routebar';
-import { attachAngularRouter } from '@shavaizali/routebar/angular';
-import '@shavaizali/routebar/styles.css';
+import { createLoadline } from '@shavaizali/top-loader';
+import { attachAngularRouter } from '@shavaizali/top-loader/angular';
+import '@shavaizali/top-loader/styles.css';
 import { button, wait } from './helpers';
 
 const appHost = document.createElement('fixture-app');
@@ -17,7 +17,7 @@ Component({ selector: 'fixture-app', imports: [RouterOutlet], template: '<router
 Component({ template: '<h1>Angular home</h1>' })(Home);
 Component({ template: '<h1>Angular destination</h1>' })(Destination);
 
-const bar = createRoutebar();
+const bar = createLoadline();
 let detach: (() => void) | undefined;
 const app = await bootstrapApplication(App, {
   providers: [

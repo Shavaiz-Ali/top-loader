@@ -2,16 +2,16 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { createRoutebar, type ProgressState, type Routebar } from '@shavaizali/routebar';
+import { createTopLoader, type ProgressState, type TopLoaderInstance } from '@shavaizali/top-loader';
 import { Code } from '../components/code';
 
 type Step = { duration: number; progress?: number };
 const idle: ProgressState = { phase: 'idle', progress: 0, controlled: false };
-const initial = { color: '#2251e2', height: 4, speed: 200, showSpinner: true, crawl: true };
+const initial = { color: '#ea4e00', height: 4, speed: 200, showSpinner: true, crawl: true };
 
 export default function Playground() {
   const target = useRef<HTMLDivElement>(null);
-  const bar = useRef<Routebar | null>(null);
+  const bar = useRef<TopLoaderInstance | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [settings, setSettings] = useState(initial);
   const [state, setState] = useState(idle);
@@ -19,7 +19,7 @@ export default function Playground() {
 
   useEffect(() => {
     if (!target.current) return;
-    const loader = createRoutebar({ ...settings, target: target.current, label: 'Playground loading' });
+    const loader = createTopLoader({ ...settings, target: target.current, label: 'Playground loading' });
     bar.current = loader;
     const unsubscribe = loader.subscribe(setState);
 
@@ -66,7 +66,7 @@ export default function Playground() {
     setSettings((current) => ({ ...current, [key]: value }));
   }
 
-  const code = `const bar = createRoutebar({\n  color: '${settings.color}',\n  height: ${settings.height},\n  speed: ${settings.speed},\n  showSpinner: ${settings.showSpinner},\n  crawl: ${settings.crawl},\n});`;
+  const code = `const bar = createTopLoader({\n  color: '${settings.color}',\n  height: ${settings.height},\n  speed: ${settings.speed},\n  showSpinner: ${settings.showSpinner},\n  crawl: ${settings.crawl},\n});`;
 
   return (
     <section className="shell demo">

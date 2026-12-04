@@ -1,8 +1,8 @@
 import { createApp, h } from 'vue';
 import { createRouter, createWebHashHistory, RouterView } from 'vue-router';
-import { createRoutebar } from '@shavaizali/routebar';
-import { attachVueRouter } from '@shavaizali/routebar/vue';
-import '@shavaizali/routebar/styles.css';
+import { createLoadline } from '@shavaizali/top-loader';
+import { attachVueRouter } from '@shavaizali/top-loader/vue';
+import '@shavaizali/top-loader/styles.css';
 import { button, wait } from './helpers';
 
 const Home = { render: () => h('h1', 'Vue home') };
@@ -17,7 +17,7 @@ const router = createRouter({
   ],
 });
 
-const bar = createRoutebar();
+const bar = createLoadline();
 const detach = attachVueRouter(router, bar);
 // Keep the rejection available to the click handler without a default router warning.
 router.onError(() => {});

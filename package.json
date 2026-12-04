@@ -1,7 +1,7 @@
 {
-  "name": "@shavaizali/routebar",
+  "name": "@shavaizali/top-loader",
   "version": "1.0.0",
-  "description": "A framework-independent top progress bar with Next.js, React, Vue Router, and Angular Router integrations",
+  "description": "Top loading progress bar for route navigation and async work in JavaScript, Next.js, React, Vue Router, and Angular Router.",
   "type": "module",
   "main": "./dist/cjs/index.js",
   "types": "./dist/index.d.ts",
@@ -66,17 +66,24 @@
     "test:fixtures": "node scripts/build-fixtures.js"
   },
   "keywords": [
+    "top-loader",
     "loading-bar",
+    "progress-bar",
+    "route-progress",
     "progress",
     "navigation",
     "react",
     "nextjs",
+    "nextjs-app-router",
     "vue",
+    "vue-router",
     "angular",
+    "angular-router",
     "javascript",
     "typescript"
   ],
   "author": "shavaizali",
+  "homepage": "https://github.com/Shavaiz-Ali/next-top-loader#readme",
   "license": "MIT",
   "peerDependencies": {
     "@angular/router": "^20.0.0 || ^21.0.0 || ^22.0.0",

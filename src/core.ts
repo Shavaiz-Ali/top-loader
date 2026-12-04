@@ -1,6 +1,6 @@
 import { createProgressState, duration, initialPercent, type ProgressState } from './progress.js';
 
-export interface RoutebarOptions {
+export interface LoadlineOptions {
   color?: string;
   height?: number;
   speed?: number;
@@ -14,9 +14,11 @@ export interface RoutebarOptions {
   zIndex?: number;
   label?: string;
   target?: HTMLElement;
+  className?: string;
+  spinnerClassName?: string;
 }
 
-export interface Routebar {
+export interface Loadline {
   start(): void;
   finish(): void;
   setProgress(progress: number): void;
@@ -28,11 +30,11 @@ export interface Routebar {
   subscribe(listener: (state: ProgressState) => void): () => void;
 }
 
-export function createRoutebar({
+export function createLoadline({
   color = '#29d', height = 3, speed = 200, easing = 'ease', shadow = true,
   showSpinner = true, initialPosition = 0.08, crawl = true, crawlSpeed = 200,
-  zIndex = 9999, label = 'Loading', target,
-}: RoutebarOptions = {}): Routebar {
+  zIndex = 9999, label = 'Loading', target, className, spinnerClassName,
+}: LoadlineOptions = {}): Loadline {
   const store = createProgressState();
   const animationSpeed = duration(speed, 200);
   store.configure(initialPercent(initialPosition), animationSpeed);
@@ -53,26 +55,26 @@ export function createRoutebar({
     if (visible && parent && document) {
       if (!bar) {
         bar = document.createElement('div');
-        bar.className = 'routebar';
+        bar.className = className ? `loadline ${className}` : 'loadline';
         bar.setAttribute('role', 'progressbar');
         bar.setAttribute('aria-label', label);
-        bar.style.setProperty('--routebar-color', color);
-        bar.style.setProperty('--routebar-height', `${duration(height, 3)}px`);
-        bar.style.setProperty('--routebar-speed', `${animationSpeed}ms`);
-        bar.style.setProperty('--routebar-easing', easing);
-        bar.style.setProperty('--routebar-z-index', String(zIndex));
-        if (shadow) bar.classList.add('routebar-shadow');
+        bar.style.setProperty('--_loadline-color', color);
+        bar.style.setProperty('--_loadline-height', `${duration(height, 3)}px`);
+        bar.style.setProperty('--loadline-speed', `${animationSpeed}ms`);
+        bar.style.setProperty('--loadline-easing', easing);
+        bar.style.setProperty('--loadline-z-index', String(zIndex));
+        if (shadow) bar.classList.add('loadline-shadow');
         parent.append(bar);
       }
-      bar.style.setProperty('--routebar-offset', `${state.progress - 100}%`);
+      bar.style.setProperty('--loadline-offset', `${state.progress - 100}%`);
       bar.setAttribute('aria-valuenow', String(Math.round(state.progress)));
 
       if (showSpinner && state.phase !== 'idle' && !spinner) {
         spinner = document.createElement('div');
-        spinner.className = 'routebar-spinner';
+        spinner.className = spinnerClassName ? `loadline-spinner ${spinnerClassName}` : 'loadline-spinner';
         spinner.setAttribute('aria-hidden', 'true');
-        spinner.style.setProperty('--routebar-color', color);
-        spinner.style.setProperty('--routebar-z-index', String(zIndex));
+        spinner.style.setProperty('--_loadline-color', color);
+        spinner.style.setProperty('--loadline-z-index', String(zIndex));
         parent.append(spinner);
       }
     } else {

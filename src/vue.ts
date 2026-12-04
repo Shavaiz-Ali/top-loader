@@ -1,8 +1,8 @@
 import { START_LOCATION, type RouteLocationNormalized, type Router } from 'vue-router';
-import type { Routebar } from './core.js';
+import type { Loadline } from './core.js';
 
 /** Attach before installing Vue Router so this guard runs before application guards. */
-export function attachVueRouter(router: Router, loader: Routebar): () => void {
+export function attachVueRouter(router: Router, loader: Loadline): () => void {
   let active: { to: RouteLocationNormalized; end: () => void } | undefined;
 
   function finish(to: RouteLocationNormalized) {

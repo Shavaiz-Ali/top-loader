@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 const guides = [
   ['javascript', 'JavaScript'], ['react', 'React'], ['next', 'Next.js'], ['vue', 'Vue Router'],
-  ['angular', 'Angular Router'], ['svelte', 'SvelteKit'], ['solid', 'Solid Router'], ['api', 'API reference'],
+  ['angular', 'Angular Router'], ['svelte', 'SvelteKit'], ['solid', 'Solid Router'], ['api', 'API reference'], ['styling', 'Custom CSS'],
 ];
 
 for (const [slug, title] of guides) {
@@ -24,11 +24,58 @@ test('shows a 404 for an unknown framework guide', async ({ page }) => {
   await expect(page.getByRole('heading', { name: '404' })).toBeVisible();
 });
 
+test('uses a collapsible guide list and reading links on small screens', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/docs/next');
+  const menu = page.getByRole('navigation', { name: 'Documentation', exact: true });
+  await expect(menu).toHaveCount(0);
+  await page.getByText('Browse documentation', { exact: false }).click();
+  await menu.getByRole('link', { name: 'Custom CSS' }).click();
+  await expect(page).toHaveURL('/docs/styling');
+  await expect(menu).toHaveCount(0);
+  await page.locator('summary').filter({ hasText: /^On this page$/ }).click();
+  await page.getByRole('navigation', { name: 'On this page' }).getByRole('link', { name: 'Write your stylesheet' }).click();
+  await expect(page).toHaveURL('/docs/styling#stylesheet');
+  await expect(page.getByRole('navigation', { name: 'On this page' })).toHaveCount(0);
+  await page.getByRole('navigation', { name: 'Continue reading' }).getByRole('link', { name: 'Next API reference' }).click();
+  await expect(page).toHaveURL('/docs/api');
+});
+
+test('searches documentation with the keyboard and opens the matching section', async ({ page }) => {
+  await page.goto('/');
+  const trigger = page.getByRole('button', { name: 'Search docs…' });
+  await trigger.focus();
+  await page.keyboard.press('/');
+  const dialog = page.getByRole('dialog', { name: 'Search documentation' });
+  const input = dialog.getByRole('searchbox');
+  await expect(input).toBeFocused();
+  await input.fill('nonexistent topic');
+  await expect(dialog.getByText('No results', { exact: false })).toBeVisible();
+  await input.fill('setProgress');
+  await input.press('ArrowDown');
+  await expect(dialog.getByRole('link', { name: 'Core methods API reference' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL('/docs/api#methods');
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'On this page' }).getByRole('link', { name: 'Core methods' })).toHaveAttribute('aria-current', 'location');
+});
+
+test('follows the system theme and persists the chosen theme across routes and reloads', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
+  await page.getByRole('button', { name: 'Toggle color theme' }).click();
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
+  await page.getByRole('link', { name: 'Docs', exact: true }).click();
+  await page.reload();
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
+});
+
 test('runs the hero example and copies the installation command', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/');
   await page.getByRole('button', { name: 'Copy install command' }).click();
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('npm install @shavaizali/routebar');
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('npm install @shavaizali/top-loader');
   await page.getByRole('button', { name: 'Run example' }).click();
   await expect(page.getByRole('progressbar', { name: 'Preview loading' })).toBeVisible();
   await expect(page.getByText('Completed', { exact: true })).toBeVisible();
@@ -50,7 +97,7 @@ test('fits a narrow screen and applies playground settings and reset', async ({ 
   await page.getByRole('button', { name: 'Simulate API Call (2s)' }).click();
   const preview = page.getByRole('progressbar', { name: 'Playground loading' });
   await expect(preview).toHaveCSS('height', '8px');
-  await expect(page.locator('.playground-display .routebar-spinner')).toHaveCount(0);
+  await expect(page.locator('.playground-display .loadline-spinner')).toHaveCount(0);
   await page.getByRole('button', { name: 'Reset', exact: true }).click();
   await expect(preview).toHaveCount(0);
   await expect(page.getByRole('status')).toHaveText('Ready');

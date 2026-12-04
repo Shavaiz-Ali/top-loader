@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { setTimeout as delay } from 'node:timers/promises';
 import { test } from 'node:test';
-import { createRoutebar } from '@shavaizali/routebar';
+import { createTopLoader } from '@shavaizali/top-loader';
 
 function deferred() {
   let resolve;
@@ -13,15 +13,16 @@ function deferred() {
 
 test('imports with no DOM via ES modules and CommonJS', () => {
   const require = createRequire(import.meta.url);
-  const core = require('@shavaizali/routebar');
-  assert.equal(typeof core.createRoutebar, 'function');
-  assert.equal(Object.keys(core).join(','), 'createRoutebar');
-  assert.equal(core.createRoutebar().getState().phase, 'idle');
-  assert.equal(typeof createRoutebar, 'function');
+  const core = require('@shavaizali/top-loader');
+  assert.equal(typeof core.createTopLoader, 'function');
+  assert.equal(core.createLoadline, core.createTopLoader);
+  assert.equal(core.createRoutebar, core.createTopLoader);
+  assert.equal(core.createTopLoader().getState().phase, 'idle');
+  assert.equal(typeof createTopLoader, 'function');
 });
 
 test('tracks concurrent requests and preserves the resolved value and thrown error', async () => {
-  const loader = createRoutebar();
+  const loader = createTopLoader();
   const first = deferred();
   const second = deferred();
   const one = loader.track(() => first.promise);
@@ -39,7 +40,7 @@ test('tracks concurrent requests and preserves the resolved value and thrown err
 });
 
 test('allows restart before an old completion timer and clamps manual progress', async () => {
-  const loader = createRoutebar({ speed: 10, initialPosition: .2 });
+  const loader = createTopLoader({ speed: 10, initialPosition: .2 });
   loader.start();
   assert.equal(loader.getState().progress, 20);
   loader.setProgress(-1);
@@ -59,7 +60,7 @@ test('allows restart before an old completion timer and clamps manual progress',
 });
 
 test('manual and tracked tasks cooperate, and reset invalidates stale callbacks', () => {
-  const loader = createRoutebar();
+  const loader = createTopLoader();
   const old = loader.begin();
   loader.reset();
   loader.start();
@@ -74,7 +75,7 @@ test('manual and tracked tasks cooperate, and reset invalidates stale callbacks'
 });
 
 test('destroy clears subscribers and prevents reuse', () => {
-  const loader = createRoutebar();
+  const loader = createTopLoader();
   const snapshots = [];
   const unsubscribe = loader.subscribe((state) => snapshots.push(state.phase));
   loader.start();

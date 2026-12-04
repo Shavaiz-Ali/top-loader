@@ -10,10 +10,10 @@ export interface GuideContent {
 export const guides = {
   javascript: {
     title: 'JavaScript', intro: 'Use the browser core in any framework, a custom router, or a plain JavaScript application.', file: 'main.js',
-    code: `import { createRoutebar } from '@shavaizali/routebar';
-import '@shavaizali/routebar/styles.css';
+    code: `import { createTopLoader } from '@shavaizali/top-loader';
+import '@shavaizali/top-loader/styles.css';
 
-const bar = createRoutebar({ color: '#2251e2', showSpinner: false });
+const bar = createTopLoader({ color: '#2251e2', showSpinner: false });
 
 async function loadItems() {
   return bar.track(async () => {
@@ -35,8 +35,8 @@ document.querySelector('#load-items')?.addEventListener('click', async () => {
   },
   react: {
     title: 'React', intro: 'Use the React provider and hook in any React application. Use your router’s state or the manual actions to drive the bar.', file: 'App.tsx',
-    code: `import TopLoader, { LoaderProvider, useLoader } from '@shavaizali/routebar/react';
-import '@shavaizali/routebar/styles.css';
+    code: `import TopLoader, { LoaderProvider, useLoader } from '@shavaizali/top-loader/react';
+import '@shavaizali/top-loader/styles.css';
 
 function Refresh() {
   const { startLoader, stopLoader } = useLoader();
@@ -65,7 +65,7 @@ export default function App() {
     notes: ['The React entry supports React 18 and 19. Mount one TopLoader inside each LoaderProvider.', 'In a React Router data router, read useNavigation().state inside a route layout. Start when the state becomes non-idle and stop when it returns to idle or the layout unmounts.'],
     extra: { title: 'React Router data router', file: 'RouteProgress.tsx', code: `import { useEffect } from 'react';
 import { useNavigation } from 'react-router';
-import { useLoader } from '@shavaizali/routebar/react';
+import { useLoader } from '@shavaizali/top-loader/react';
 
 export function RouteProgress() {
   const pending = useNavigation().state !== 'idle';
@@ -81,8 +81,8 @@ export function RouteProgress() {
   next: {
     title: 'Next.js', intro: 'The App Router component detects internal link clicks and browser back and forward, then completes when the pathname or search parameters commit.', file: 'app/layout.tsx',
     code: `import type { ReactNode } from 'react';
-import TopLoader, { LoaderProvider } from '@shavaizali/routebar/next';
-import '@shavaizali/routebar/styles.css';
+import TopLoader, { LoaderProvider } from '@shavaizali/top-loader/next';
+import '@shavaizali/top-loader/styles.css';
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
@@ -101,14 +101,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   vue: {
     title: 'Vue Router', intro: 'Track route navigations, guards, and cancellations with Vue Router 4. Browser history and router.push use the same integration.', file: 'main.ts',
     code: `import { createApp } from 'vue';
-import { createRoutebar } from '@shavaizali/routebar';
-import { attachVueRouter } from '@shavaizali/routebar/vue';
-import '@shavaizali/routebar/styles.css';
+import { createTopLoader } from '@shavaizali/top-loader';
+import { attachVueRouter } from '@shavaizali/top-loader/vue';
+import '@shavaizali/top-loader/styles.css';
 import App from './App.vue';
 import { router } from './router';
 
 const app = createApp(App);
-const bar = createRoutebar();
+const bar = createTopLoader();
 const detach = attachVueRouter(router, bar);
 
 app.onUnmount(() => {
@@ -120,12 +120,12 @@ app.use(router).mount('#app');`,
     notes: ['Register the loader before other global guards if you want those guards covered. The first navigation and hash-only changes are ignored.', 'The example uses Vue 3.5 app.onUnmount. In older Vue 3 apps, call detach and destroy when your root application tears down. Create the loader per app, and attach it only in the browser for SSR.'],
   },
   angular: {
-    title: 'Angular Router', intro: 'Subscribe to the Angular Router lifecycle from application configuration. Routebar settles on success, cancellation, error, or skip.', file: 'app.config.ts',
+    title: 'Angular Router', intro: 'Subscribe to the Angular Router lifecycle from application configuration. Top Loader settles on success, cancellation, error, or skip.', file: 'app.config.ts',
     code: `import { isPlatformBrowser } from '@angular/common';
 import { DestroyRef, inject, PLATFORM_ID, provideAppInitializer } from '@angular/core';
 import { provideRouter, Router } from '@angular/router';
-import { createRoutebar } from '@shavaizali/routebar';
-import { attachAngularRouter } from '@shavaizali/routebar/angular';
+import { createTopLoader } from '@shavaizali/top-loader';
+import { attachAngularRouter } from '@shavaizali/top-loader/angular';
 import { routes } from './app.routes';
 
 export const appConfig = {
@@ -133,7 +133,7 @@ export const appConfig = {
     provideRouter(routes),
     provideAppInitializer(() => {
       if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
-      const bar = createRoutebar();
+      const bar = createTopLoader();
       const detach = attachAngularRouter(inject(Router), bar);
       inject(DestroyRef).onDestroy(() => {
         detach();
@@ -142,26 +142,26 @@ export const appConfig = {
     }),
   ],
 };`,
-    notes: ['Add @import "@shavaizali/routebar/styles.css"; to your global styles.css, or add the stylesheet to angular.json.', 'The Angular adapter is an ES module. Import it from Angular application code. The core remains available as both ES modules and CommonJS.'],
+    notes: ['Add @import "@shavaizali/top-loader/styles.css"; to your global styles.css, or add the stylesheet to angular.json.', 'The Angular adapter is an ES module. Import it from Angular application code. The core remains available as both ES modules and CommonJS.'],
   },
   svelte: {
     title: 'SvelteKit', intro: 'Use the JavaScript core from your root layout to follow client navigation through SvelteKit’s lifecycle API.', file: 'src/routes/+layout.svelte',
     code: `<script lang="ts">
   import { onMount } from 'svelte';
   import { onNavigate } from '$app/navigation';
-  import { createRoutebar, type Routebar } from '@shavaizali/routebar';
-  import '@shavaizali/routebar/styles.css';
+  import { createTopLoader, type TopLoaderInstance } from '@shavaizali/top-loader';
+  import '@shavaizali/top-loader/styles.css';
 
   let { children } = $props();
-  let bar: Routebar | undefined;
+  let bar: TopLoaderInstance | undefined;
 
   onMount(() => {
-    bar = createRoutebar();
+    bar = createTopLoader();
     return () => bar?.destroy();
   });
 
   onNavigate(({ complete }) => {
-    // Keep the hook synchronous so Routebar never delays navigation.
+    // Keep the hook synchronous so Top Loader never delays navigation.
     void bar?.track(() => complete).catch(() => {});
   });
 </script>
@@ -173,12 +173,12 @@ export const appConfig = {
     title: 'Solid Router', intro: 'Connect the JavaScript core to the router’s pending signal inside the router root.', file: 'RouteProgress.tsx',
     code: `import { createEffect, onCleanup } from 'solid-js';
 import { useIsRouting } from '@solidjs/router';
-import { createRoutebar } from '@shavaizali/routebar';
-import '@shavaizali/routebar/styles.css';
+import { createTopLoader } from '@shavaizali/top-loader';
+import '@shavaizali/top-loader/styles.css';
 
 export function RouteProgress() {
   const isRouting = useIsRouting();
-  const bar = createRoutebar();
+  const bar = createTopLoader();
   let end: (() => void) | undefined;
 
   createEffect(() => {

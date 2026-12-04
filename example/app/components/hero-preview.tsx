@@ -1,17 +1,17 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { createRoutebar, type Routebar } from '@shavaizali/routebar';
+import { createTopLoader, type TopLoaderInstance } from '@shavaizali/top-loader';
 
 export function HeroPreview() {
   const target = useRef<HTMLDivElement>(null);
-  const loader = useRef<Routebar | null>(null);
+  const loader = useRef<TopLoaderInstance | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [run, setRun] = useState<'ready' | 'loading' | 'done'>('ready');
 
   useEffect(() => {
     if (!target.current) return;
-    const instance = createRoutebar({ target: target.current, color: '#2251e2', crawlSpeed: 100, showSpinner: false, shadow: false, label: 'Preview loading' });
+    const instance = createTopLoader({ target: target.current, color: 'var(--accent)', crawlSpeed: 100, showSpinner: false, shadow: false, label: 'Preview loading' });
     loader.current = instance;
     return () => {
       if (timer.current !== null) clearTimeout(timer.current);
@@ -32,13 +32,13 @@ export function HeroPreview() {
   }
 
   return (
-    <div className="hero-console" aria-label="Routebar example">
-      <div className="console-header"><strong>Live example</strong><span className="console-file">routebar.js</span></div>
+    <div className="hero-console" aria-label="Top Loader example">
+      <div className="console-header"><strong>Live example</strong><span className="console-file">top-loader.js</span></div>
       <div className="console-stage" ref={target}>
         <div className="preview-rail" aria-hidden="true" />
         <div className="console-code"><pre><code>
-          <span className="keyword">import</span>{' { createRoutebar } '}<span className="keyword">from</span>{'\n  '}<span className="literal">&apos;@shavaizali/routebar&apos;</span>{';\n\n'}
-          <span className="keyword">const</span>{' bar = createRoutebar();\n'}
+          <span className="keyword">import</span>{' { createTopLoader } '}<span className="keyword">from</span>{'\n  '}<span className="literal">&apos;@shavaizali/top-loader&apos;</span>{';\n\n'}
+          <span className="keyword">const</span>{' bar = createTopLoader();\n'}
           <span className="keyword">await</span>{' bar.track(loadPage);'}
         </code></pre></div>
       </div>

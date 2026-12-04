@@ -4,7 +4,7 @@ import { build } from 'esbuild';
 
 const path = (relative) => fileURLToPath(new URL(relative, import.meta.url));
 const frameworks = ['javascript', 'react', 'vue', 'angular'];
-const output = path('../build/routebar-fixtures/');
+const output = path('../build/loadline-fixtures/');
 
 await build({
   entryPoints: Object.fromEntries(frameworks.map((name) => [name, path(`../tests/fixtures/${name}.ts`)])),

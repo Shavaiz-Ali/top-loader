@@ -1,29 +1,31 @@
-# Routebar
+# Top Loader for JavaScript, Next.js, and React
 
-Routebar is a top loading progress bar for browser apps. A dependency-free JavaScript core tracks asynchronous work, and optional integrations connect it to React, Next.js, Vue Router, and Angular Router. The documentation includes recipes for SvelteKit, Solid Router, React Router, and custom routers.
+Top Loader adds a loading progress bar to the top of a page for route navigation, requests, and uploads. The dependency-free JavaScript core tracks async work, with integrations for the Next.js App Router, React, Vue Router, and Angular Router. The project also includes recipes for SvelteKit, Solid Router, React Router, and custom routers.
+
+[npm package](https://www.npmjs.com/package/@shavaizali/top-loader) · [Next.js App Router setup](#nextjs-app-router) · [Framework integrations](#framework-integrations) · [API reference](#core-api)
 
 ## Install
 
-```sh 
-npm install @shavaizali/routebar
+```sh
+npm install @shavaizali/top-loader
 ```
 
-The renamed package is prepared for release. Until it is published, install it from a checkout:
+To try an unreleased checkout, build and install its tarball.
 
 ```sh
 npm ci
 npm pack
 # In the consuming application
-npm install /path/to/shavaizali-routebar-1.0.0.tgz
+npm install /path/to/shavaizali-top-loader-1.0.0.tgz
 ```
 
 ## Quick start
 
 ```ts
-import { createRoutebar } from '@shavaizali/routebar';
-import '@shavaizali/routebar/styles.css';
+import { createTopLoader } from '@shavaizali/top-loader';
+import '@shavaizali/top-loader/styles.css';
 
-const bar = createRoutebar({ color: '#2251e2', showSpinner: false });
+const bar = createTopLoader({ color: '#2251e2', showSpinner: false });
 
 const items = await bar.track(async () => {
   const response = await fetch('/api/items');
@@ -34,24 +36,60 @@ const items = await bar.track(async () => {
 
 Use `begin()` when your router provides separate events for the start and end of an operation. Call the returned function on success, cancellation, or error. Separate operations can overlap and the bar finishes when all of them settle. Use `start()`, `setProgress(percent)`, and `finish()` for direct control.
 
-For an application without a bundler, serve the `dist` directory, link to `dist/styles.css`, and import `dist/index.js` from a native browser module. `createRoutebar()` can also be imported on the server without touching the DOM. Set up browser indicators and router subscriptions in your client entry point.
+For an application without a bundler, serve the `dist` directory, link to `dist/styles.css`, and import `dist/index.js` from a native browser module. `createTopLoader()` can also be imported on the server without touching the DOM. Set up browser indicators and router subscriptions in your client entry point.
 
-## Frameworks
+### Next.js App Router
+
+Mount the provider and loader in `app/layout.tsx` to show progress during internal link navigation and browser back or forward navigation.
+
+```tsx
+import TopLoader, { LoaderProvider } from '@shavaizali/top-loader/next';
+import '@shavaizali/top-loader/styles.css';
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <LoaderProvider>
+          <TopLoader />
+          {children}
+        </LoaderProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+## Framework integrations
 
 | Stack | Entry | Setup |
 | --- | --- | --- |
-| JavaScript or a custom router | `@shavaizali/routebar` | [Core guide](./example/app/docs/content.ts) |
-| React 18 or 19 | `@shavaizali/routebar/react` | Mount `LoaderProvider` and `TopLoader`. Use `useLoader()` to control progress. |
-| Next.js App Router 13–16 | `@shavaizali/routebar/next` | Mount the provider and loader in the root layout. Links and browser history start automatically. |
-| Vue Router 4 | `@shavaizali/routebar/vue` | Call `attachVueRouter(router, bar)` before installing the router. |
-| Angular Router 20–22 | `@shavaizali/routebar/angular` | Call `attachAngularRouter(router, bar)` during browser application initialization. This entry is ESM. |
+| JavaScript or a custom router | `@shavaizali/top-loader` | [Core guide](./example/app/docs/content.ts) |
+| React 18 or 19 | `@shavaizali/top-loader/react` | Mount `LoaderProvider` and `TopLoader`. Use `useLoader()` to control progress. |
+| Next.js App Router 13–16 | `@shavaizali/top-loader/next` | Mount the provider and loader in the root layout. Links and browser history start automatically. |
+| Vue Router 4 | `@shavaizali/top-loader/vue` | Call `attachVueRouter(router, bar)` before installing the router. |
+| Angular Router 20–22 | `@shavaizali/top-loader/angular` | Call `attachAngularRouter(router, bar)` during browser application initialization. This entry is ESM. |
 | React Router, SvelteKit, Solid Router | Framework recipe | [Lifecycle examples](./example/app/docs/content.ts) |
 
-Always load `@shavaizali/routebar/styles.css`. The stylesheet includes the spinner and reduced-motion styling. Call the router adapter’s cleanup function before destroying its associated loader. Next.js programmatic navigation uses the manual controls, typically driven by React’s `useTransition`.
+Always load `@shavaizali/top-loader/styles.css`. The stylesheet includes the spinner and reduced-motion styling. Call the router adapter’s cleanup function before destroying its associated loader. Next.js programmatic navigation uses the manual controls, typically driven by React’s `useTransition`.
 
 ### Migrating from Next Top Loader
 
-Change the component and hook imports from `@shavaizali/next-top-loader` to `@shavaizali/routebar/next`. The new stylesheet is `@shavaizali/routebar/styles.css`. The named and default `TopLoader` exports, `LoaderProvider`, and the React hooks are available from `/next`. The new root entry exposes the framework-independent API.
+Change the component and hook imports from `@shavaizali/next-top-loader` to `@shavaizali/top-loader/next`. The new stylesheet is `@shavaizali/top-loader/styles.css`. The named and default `TopLoader` exports, `LoaderProvider`, and the React hooks are available from `/next`. The new root entry exposes the framework-independent API.
+
+Use `createTopLoader` in new code. Preview builds used the factory names `createLoadline` and `createRoutebar`, which are available as aliases. The stylesheet uses the selectors `.loadline` and `.loadline-spinner`.
+
+### Custom CSS
+
+Pass `className` and `spinnerClassName` to `createTopLoader()` or `<TopLoader>`. Load your own stylesheet after the package stylesheet and style the classes there. `--loadline-color` and `--loadline-height` override the matching appearance options.
+
+```css
+.dashboard-bar {
+  --loadline-color: #953f2c;
+  --loadline-height: 5px;
+  border-radius: 0 0 4px 4px;
+}
+```
 
 ## Core API
 
@@ -101,4 +139,10 @@ npm run test:e2e
 
 The browser suite starts a production Next.js docs server and builds separate fixtures for plain JavaScript, React, Vue Router, and Angular Router. Run `npm run dev` in `example` to read the docs and use the playground locally. The docs app installs a copy of the local package, so rebuild from the root and run `npm ci` from `example` after library changes.
 
-Routebar is distributed under the [MIT license](./LICENSE).
+## Release to npm
+
+1. For the first release of `@shavaizali/top-loader`, add a GitHub Actions repository secret named `NPM_BOOTSTRAP_TOKEN`. Use a short-lived npm granular access token with **Read and write (stage only)** access to the `@shavaizali` scope. [npm access token setup](https://docs.npmjs.com/creating-and-viewing-access-tokens/)
+2. Publish a stable GitHub release tagged with the version in `package.json`, such as `v1.0.0`. The [publish workflow](./.github/workflows/publish.yml) checks the name and tag, builds and tests the package, then stages it on npm. Approve the staged release on npm with 2FA to make it public. [npm staged publishing](https://docs.npmjs.com/staged-publishing/)
+3. For later releases, configure npm Trusted Publishing with owner `Shavaiz-Ali`, repository `next-top-loader`, workflow `publish.yml`, and permission for `npm publish`. Remove the bootstrap secret to switch the workflow to direct publishing with Trusted Publishing. [npm Trusted Publishing setup](https://docs.npmjs.com/trusted-publishers/)
+
+Top Loader is distributed under the [MIT license](./LICENSE).

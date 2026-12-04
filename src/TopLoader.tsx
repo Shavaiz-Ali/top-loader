@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from 'react';
+import { useEffect, type CSSProperties } from 'react';
 import { getVisibleLoader, useLoaderControllers } from './context.js';
 import { duration, initialPercent } from './progress.js';
 
@@ -64,6 +64,8 @@ export interface TopLoaderProps {
    * @default 9999
    */
   zIndex?: number;
+  className?: string;
+  spinnerClassName?: string;
 }
 
 /** Top loading progress bar for React applications. */
@@ -78,6 +80,8 @@ export default function TopLoader({
   crawl = true,
   crawlSpeed = 200,
   zIndex = 9999,
+  className = '',
+  spinnerClassName = '',
 }: TopLoaderProps) {
   const controllers = useLoaderControllers();
   const { manual, navigation } = controllers;
@@ -108,49 +112,32 @@ export default function TopLoader({
     return () => clearInterval(timer);
   }, [isCrawling, crawlSpeed, crawlProgress]);
 
-  const boxShadow = shadow
-    ? `0 0 10px ${color}, 0 0 5px ${color}`
-    : 'none';
+  const appearance = {
+    '--_loadline-color': color,
+    '--loadline-z-index': zIndex,
+  };
 
   return (
     <>
       {(isLoading || progress > 0) && (
         <div
-          className="next-top-loader"
+          className={`loadline next-top-loader${shadow ? ' loadline-shadow' : ''} ${className}`}
           role="progressbar"
           aria-label="Loading"
           aria-valuenow={Math.round(progress)}
-          style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            height: `${duration(height, 3)}px`,
-            background: color,
-            boxShadow,
-            pointerEvents: 'none',
-            transform: `translateX(${progress - 100}%)`,
-            transition: `transform ${animationSpeed}ms ${easing}`,
-            zIndex,
-          }}
+          style={{ ...appearance,
+            '--_loadline-height': `${duration(height, 3)}px`,
+            '--loadline-offset': `${progress - 100}%`,
+            '--loadline-speed': `${animationSpeed}ms`,
+            '--loadline-easing': easing,
+          } as CSSProperties}
         />
       )}
       {showSpinner && isLoading && (
         <div
-          className="next-top-loader-spinner"
+          className={`loadline-spinner next-top-loader-spinner ${spinnerClassName}`}
           aria-hidden="true"
-          style={{
-            position: 'fixed',
-            top: '15px',
-            right: '15px',
-            width: '18px',
-            height: '18px',
-            border: `2px solid ${color}`,
-            borderRadius: '50%',
-            borderTopColor: 'transparent',
-            pointerEvents: 'none',
-            zIndex,
-          }}
+          style={appearance as CSSProperties}
         />
       )}
     </>

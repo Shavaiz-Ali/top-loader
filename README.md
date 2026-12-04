@@ -4,7 +4,7 @@ Routebar is a top loading progress bar for browser apps. A dependency-free JavaS
 
 ## Install
 
-```sh
+```sh 
 npm install @shavaizali/routebar
 ```
 

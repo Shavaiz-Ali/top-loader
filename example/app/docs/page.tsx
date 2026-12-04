@@ -15,7 +15,7 @@ export default function Docs() {
       <h2 id="install">Install</h2>
       <Code name="Terminal" code="npm install @shavaizali/top-loader" />
       <p>To try an unreleased checkout, build it locally and install the archive from your application.</p>
-      <Code name="Repository checkout" code={'npm ci\nnpm pack\n# In your application\nnpm install /path/to/shavaizali-top-loader-1.0.0.tgz'} />
+      <Code name="Repository checkout" code={'npm ci\nnpm pack\n# In your application, use the filename printed by npm pack\nnpm install /path/to/shavaizali-top-loader-VERSION.tgz'} />
       <h2 id="quick-start">Track an operation</h2>
       <Code name="app.js" code={`import { createTopLoader } from '@shavaizali/top-loader';
 import '@shavaizali/top-loader/styles.css';

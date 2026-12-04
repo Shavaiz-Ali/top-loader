@@ -16,7 +16,7 @@ To try an unreleased checkout, build and install its tarball.
 npm ci
 npm pack
 # In the consuming application
-npm install /path/to/shavaizali-top-loader-1.0.0.tgz
+npm install /path/to/shavaizali-top-loader-VERSION.tgz
 ```
 
 ## Quick start
@@ -142,7 +142,7 @@ The browser suite starts a production Next.js docs server and builds separate fi
 ## Release to npm
 
 1. For the first release of `@shavaizali/top-loader`, add a GitHub Actions repository secret named `NPM_BOOTSTRAP_TOKEN`. Use a short-lived npm granular access token with **Read and write (stage only)** access to the `@shavaizali` scope. [npm access token setup](https://docs.npmjs.com/creating-and-viewing-access-tokens/)
-2. Publish a stable GitHub release tagged with the version in `package.json`, such as `v1.0.0`. The [publish workflow](./.github/workflows/publish.yml) checks the name and tag, builds and tests the package, then stages it on npm. Approve the staged release on npm with 2FA to make it public. [npm staged publishing](https://docs.npmjs.com/staged-publishing/)
+2. Commit and push the new version in `package.json` and the lockfiles before creating a matching GitHub tag. Publish a stable GitHub release from that tag, such as `v1.0.2` for version `1.0.2`. The [publish workflow](./.github/workflows/publish.yml) checks the tagged version, builds and tests the package, and stages the first release if the bootstrap secret is set. Approve a staged release on npm with 2FA to make it public. [npm staged publishing](https://docs.npmjs.com/staged-publishing/)
 3. For later releases, configure npm Trusted Publishing with owner `Shavaiz-Ali`, repository `top-loader`, workflow `publish.yml`, and permission for `npm publish`. Remove the bootstrap secret to switch the workflow to direct publishing with Trusted Publishing. [npm Trusted Publishing setup](https://docs.npmjs.com/trusted-publishers/)
 
 Top Loader is distributed under the [MIT license](./LICENSE).

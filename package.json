@@ -1,6 +1,6 @@
 {
   "name": "@shavaizali/top-loader",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "Top loading progress bar for route navigation and async work in JavaScript, Next.js, React, Vue Router, and Angular Router.",
   "type": "module",
   "main": "./dist/cjs/index.js",

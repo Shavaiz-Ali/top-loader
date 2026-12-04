@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation.js';
 
 const navigationTimeout = 10_000;
@@ -13,27 +13,31 @@ export function useRouteChange(start: () => void, finish: () => void, reset: () 
   const pathname = usePathname();
   const query = useSearchParams()?.toString();
   const committedRoute = useRef<string | null>(null);
+  const historyRoute = useRef<string | null>(null);
   const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearPending = useCallback(() => {
+    if (pending.current === null) return false;
+
+    clearTimeout(pending.current);
+    pending.current = null;
+    return true;
+  }, []);
 
   useEffect(() => {
     if (pathname === null) return;
 
-    committedRoute.current = routeKey(new URL(window.location.href));
-    if (pending.current !== null) {
-      clearTimeout(pending.current);
-      pending.current = null;
-      finish();
-    }
-  }, [pathname, query, finish]);
+    const route = routeKey(new URL(window.location.href));
+    committedRoute.current = route;
+    if (clearPending()) finish();
+
+    historyRoute.current ??= route;
+    // Next.js can commit a cached history entry before our popstate listener runs.
+    const timer = setTimeout(() => { historyRoute.current = route; }, 0);
+    return () => clearTimeout(timer);
+  }, [pathname, query, clearPending, finish]);
 
   useEffect(() => {
-    function clearPending() {
-      if (pending.current !== null) {
-        clearTimeout(pending.current);
-        pending.current = null;
-      }
-    }
-
     function beginNavigation() {
       clearPending();
       start();
@@ -68,7 +72,12 @@ export function useRouteChange(start: () => void, finish: () => void, reset: () 
     }
 
     function onPopState() {
-      if (committedRoute.current !== routeKey(new URL(window.location.href))) beginNavigation();
+      const destination = routeKey(new URL(window.location.href));
+      if (historyRoute.current === destination) return;
+
+      historyRoute.current = destination;
+      beginNavigation();
+      if (committedRoute.current === destination && clearPending()) finish();
     }
 
     function onPageHide() {
@@ -87,5 +96,5 @@ export function useRouteChange(start: () => void, finish: () => void, reset: () 
       window.removeEventListener('popstate', onPopState, true);
       window.removeEventListener('pagehide', onPageHide);
     };
-  }, [start, reset]);
+  }, [start, finish, reset, clearPending]);
 }

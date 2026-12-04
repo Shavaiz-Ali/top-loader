@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+import { createContext, useContext, useMemo, type ReactNode } from 'react';
+import { useLoaderState } from './hooks/useLoaderState.js';
 
 export interface LoaderContextValue {
   isLoading: boolean;
@@ -10,52 +11,51 @@ export interface LoaderContextValue {
   setProgress: (progress: number) => void;
 }
 
-const LoaderContext = createContext<LoaderContextValue | undefined>(undefined);
+type LoaderController = ReturnType<typeof useLoaderState>;
+
+interface LoaderControllers {
+  manual: LoaderController;
+  navigation: LoaderController;
+}
+
+const LoaderContext = createContext<LoaderControllers | undefined>(undefined);
 
 export interface LoaderProviderProps {
   children: ReactNode;
 }
 
 export function LoaderProvider({ children }: LoaderProviderProps) {
-  const [isLoading, setIsLoading] = useState(false);
-  const [progress, setProgressState] = useState(0);
-
-  const startLoader = useCallback(() => {
-    setIsLoading(true);
-    setProgressState(0);
-  }, []);
-
-  const stopLoader = useCallback(() => {
-    setProgressState(100);
-    setTimeout(() => {
-      setIsLoading(false);
-      setProgressState(0);
-    }, 200);
-  }, []);
-
-  const setProgress = useCallback((newProgress: number) => {
-    setProgressState(Math.min(100, Math.max(0, newProgress)));
-  }, []);
-
-  const value: LoaderContextValue = {
-    isLoading,
-    progress,
-    startLoader,
-    stopLoader,
-    setProgress,
-  };
+  const manual = useLoaderState();
+  const navigation = useLoaderState();
 
   return (
-    <LoaderContext.Provider value={value}>
+    <LoaderContext.Provider value={{ manual, navigation }}>
       {children}
     </LoaderContext.Provider>
   );
 }
 
-export function useLoaderContext(): LoaderContextValue {
+export function useLoaderControllers(): LoaderControllers {
   const context = useContext(LoaderContext);
   if (!context) {
     throw new Error('useLoaderContext must be used within LoaderProvider');
   }
   return context;
+}
+
+export function getVisibleLoader({ manual, navigation }: LoaderControllers): LoaderController {
+  return manual.state.phase !== 'idle' || manual.state.progress > 0 ? manual : navigation;
+}
+
+export function useLoaderContext(): LoaderContextValue {
+  const controllers = useLoaderControllers();
+  const { startLoader, stopLoader, setProgress } = controllers.manual;
+  const { state } = getVisibleLoader(controllers);
+  return useMemo(() => ({
+    isLoading: state.phase !== 'idle',
+    progress: state.progress,
+    startLoader,
+    stopLoader,
+    setProgress,
+  }), [state, startLoader, stopLoader, setProgress]);
 }

@@ -1,10 +1,11 @@
-export { default } from './TopLoader';
-export { default as TopLoader } from './TopLoader';
-export type { TopLoaderProps } from './TopLoader';
+"use client";
 
-export { useLoader } from './hooks/useLoader';
-export { LoaderProvider, useLoaderContext } from './context';
-export type { LoaderContextValue, LoaderProviderProps } from './context';
+export { default, default as TopLoader } from './TopLoader.js';
+export type { TopLoaderProps } from './TopLoader.js';
+
+export { useLoader } from './hooks/useLoader.js';
+export { LoaderProvider, useLoaderContext } from './context.js';
+export type { LoaderContextValue, LoaderProviderProps } from './context.js';
 
 // Re-export manual control functions for convenience
-export { useLoaderContext as useTopLoader } from './context';
+export { useLoaderContext as useTopLoader } from './context.js';

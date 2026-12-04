@@ -1,6 +1,6 @@
 # Next Top Loader - Example App
 
-This is a demo application showing how to use `@next-top-loader/core` in a Next.js App Router application.
+This demo shows how to use `@shavaizali/next-top-loader` in a Next.js App Router application.
 
 ## Features Demonstrated
 
@@ -11,15 +11,13 @@ This is a demo application showing how to use `@next-top-loader/core` in a Next.
 
 ## Getting Started
 
-First, install dependencies:
+From the repository root, install dependencies and build the loader. Then install and start the example.
 
 ```bash
-npm install
-```
-
-Then, run the development server:
-
-```bash
+npm ci
+npm run build
+cd example
+npm ci
 npm run dev
 ```
 
@@ -40,13 +38,14 @@ Open [http://localhost:3000](http://localhost:3000) with your browser.
 
 ## Local Development
 
-The example app uses the local package via `file:..` reference in package.json. Any changes to the main package will be reflected after rebuilding:
+The example installs a copy of the local package from `file:..`. After editing the loader, rebuild it from the root and run `npm ci` again from `example` to install the updated build.
+
+## Browser tests
+
+Run these commands from `example` after installing the local package. The test runner starts the production server on port 3100.
 
 ```bash
-# In the root directory
+npx playwright install chromium
 npm run build
-
-# In the example directory
-npm install
-npm run dev
+npm run test:e2e
 ```

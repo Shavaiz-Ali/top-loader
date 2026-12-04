@@ -37,7 +37,7 @@ export default function Home() {
         <div className="card">
           <h3>⚡ Lightweight</h3>
           <p>
-            Zero dependencies except React. Tree-shakeable and optimized for minimal bundle size
+            No dependencies beyond Next.js and React. Tree-shakeable and optimized for minimal bundle size
             impact.
           </p>
         </div>
@@ -45,8 +45,7 @@ export default function Home() {
         <div className="card">
           <h3>🔄 Auto Detection</h3>
           <p>
-            Automatically detects route changes using Next.js App Router hooks. Works with
-            useRouter, Link, and more.
+            Shows progress for internal links and browser back and forward navigation.
           </p>
         </div>
 
@@ -70,18 +69,20 @@ export default function Home() {
       <div className="content-section" style={{ marginTop: '3rem' }}>
         <h2>Quick Start</h2>
         <p>Install the package:</p>
-        <pre><code>npm install @next-top-loader/core</code></pre>
+        <pre><code>npm install @shavaizali/next-top-loader</code></pre>
         
         <p style={{ marginTop: '1.5rem' }}>Add to your root layout:</p>
-        <pre><code>{`import TopLoader from '@next-top-loader/core';
-import '@next-top-loader/core/styles.css';
+        <pre><code>{`import TopLoader, { LoaderProvider } from '@shavaizali/next-top-loader';
+import '@shavaizali/next-top-loader/styles.css';
 
 export default function RootLayout({ children }) {
   return (
     <html>
       <body>
-        <TopLoader color="#0070f3" height={3} />
-        {children}
+        <LoaderProvider>
+          <TopLoader color="#0070f3" height={3} />
+          {children}
+        </LoaderProvider>
       </body>
     </html>
   );

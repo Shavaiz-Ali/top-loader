@@ -20,10 +20,10 @@ export default function About() {
         
         <ul style={{ marginLeft: '2rem', marginTop: '1rem', lineHeight: '2' }}>
           <li><strong>App Router Compatible:</strong> Works perfectly with Next.js 13, 14, and 15</li>
-          <li><strong>Automatic Detection:</strong> Detects route changes using usePathname and useSearchParams</li>
+          <li><strong>Automatic Detection:</strong> Tracks internal links and browser history navigation</li>
           <li><strong>Manual Control:</strong> Programmatically control the loader for custom scenarios</li>
           <li><strong>TypeScript First:</strong> Written in TypeScript with full type safety</li>
-          <li><strong>Zero Dependencies:</strong> Only requires React as a peer dependency</li>
+          <li><strong>Peer Dependencies:</strong> Uses Next.js, React, and React DOM</li>
           <li><strong>Highly Customizable:</strong> 10+ customization options</li>
         </ul>
 

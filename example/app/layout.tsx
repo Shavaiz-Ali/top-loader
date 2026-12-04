@@ -6,7 +6,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Next Top Loader Demo",
-  description: "Demo application for @next-top-loader/core package",
+  description: "Demo application for @shavaizali/next-top-loader",
 };
 
 export default function RootLayout({

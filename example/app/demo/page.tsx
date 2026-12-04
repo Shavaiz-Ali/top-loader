@@ -1,47 +1,44 @@
 'use client';
 
 import { useLoader } from "@shavaizali/next-top-loader";
-import { useState } from 'react';
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
+
+type ProgressStep = { duration: number; progress?: number };
 
 export default function Demo() {
   const { startLoader, stopLoader, setProgress } = useLoader();
   const [isLoading, setIsLoading] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const simulateApiCall = async () => {
-    setIsLoading(true);
-    startLoader();
-    
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    
-    stopLoader();
-    setIsLoading(false);
-  };
-
-  const simulateProgressiveLoad = async () => {
-    setIsLoading(true);
-    startLoader();
-    
-    // Simulate progressive loading
-    for (let i = 0; i <= 100; i += 10) {
-      setProgress(i);
-      await new Promise(resolve => setTimeout(resolve, 200));
+  useEffect(() => () => {
+    if (timer.current !== null) {
+      clearTimeout(timer.current);
+      stopLoader();
     }
-    
-    stopLoader();
-    setIsLoading(false);
-  };
+  }, [stopLoader]);
 
-  const customProgress = async () => {
+  function simulate(steps: ProgressStep[]) {
+    if (timer.current !== null) return;
+
+    setIsLoading(true);
     startLoader();
-    setProgress(30);
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    setProgress(60);
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    setProgress(90);
-    await new Promise(resolve => setTimeout(resolve, 500));
-    stopLoader();
-  };
+
+    function playStep(index: number) {
+      const step = steps[index];
+      if (!step) {
+        timer.current = null;
+        stopLoader();
+        setIsLoading(false);
+        return;
+      }
+
+      if (step.progress !== undefined) setProgress(step.progress);
+      timer.current = setTimeout(() => playStep(index + 1), step.duration);
+    }
+
+    playStep(0);
+  }
 
   return (
     <div>
@@ -58,7 +55,7 @@ export default function Demo() {
           <div className="button-group" style={{ justifyContent: 'flex-start' }}>
             <button 
               className="button" 
-              onClick={simulateApiCall}
+              onClick={() => simulate([{ duration: 2000 }])}
               disabled={isLoading}
             >
               Simulate API Call (2s)
@@ -66,7 +63,10 @@ export default function Demo() {
             
             <button 
               className="button" 
-              onClick={simulateProgressiveLoad}
+              onClick={() => simulate(Array.from({ length: 11 }, (_, index) => ({
+                progress: index * 10,
+                duration: 200,
+              })))}
               disabled={isLoading}
             >
               Progressive Loading
@@ -74,7 +74,11 @@ export default function Demo() {
             
             <button 
               className="button" 
-              onClick={customProgress}
+              onClick={() => simulate([
+                { progress: 30, duration: 1000 },
+                { progress: 60, duration: 1000 },
+                { progress: 90, duration: 500 },
+              ])}
               disabled={isLoading}
             >
               Custom Progress Steps
@@ -83,10 +87,18 @@ export default function Demo() {
         </div>
 
         <div style={{ marginTop: '3rem' }}>
+          <h3 style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>Navigation Triggers</h3>
+          <div className="button-group" style={{ justifyContent: 'flex-start' }}>
+            <Link className="button" href="/demo?example=navigation" prefetch={false}>Change query</Link>
+            <Link className="button" href="#code-example">Jump to code</Link>
+          </div>
+        </div>
+
+        <div id="code-example" style={{ marginTop: '3rem' }}>
           <h3 style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>Code Example</h3>
           <pre><code>{`'use client';
 
-import { useLoader } from '@next-top-loader/core';
+import { useLoader } from '@shavaizali/next-top-loader';
 
 function MyComponent() {
   const { startLoader, stopLoader } = useLoader();
@@ -113,7 +125,7 @@ function MyComponent() {
           <h3 style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>With Progress Control</h3>
           <pre><code>{`'use client';
 
-import { useLoader } from '@next-top-loader/core';
+import { useLoader } from '@shavaizali/next-top-loader';
 
 function UploadComponent() {
   const { startLoader, stopLoader, setProgress } = useLoader();

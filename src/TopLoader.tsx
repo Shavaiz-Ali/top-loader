@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, Suspense } from 'react';
-import { useLoaderContext } from './context';
-import { useRouteChange } from './hooks/useRouteChange';
-import './styles.css';
+import { useEffect, Suspense } from 'react';
+import { getVisibleLoader, useLoaderControllers } from './context.js';
+import type { useLoaderState } from './hooks/useLoaderState.js';
+import { useRouteChange } from './hooks/useRouteChange.js';
 
 export interface TopLoaderProps {
   /**
@@ -43,7 +43,7 @@ export interface TopLoaderProps {
   showSpinner?: boolean;
   
   /**
-   * Initial position of the progress bar (0-100)
+   * Initial position of the progress bar (0-1)
    * @default 0.08
    */
   initialPosition?: number;
@@ -67,14 +67,13 @@ export interface TopLoaderProps {
   zIndex?: number;
 }
 
-// Component that uses useRouteChange (needs Suspense)
-function RouteChangeHandler() {
-  const { startLoader, stopLoader } = useLoaderContext();
-  useRouteChange(startLoader, stopLoader);
+function RouteChangeHandler({ startLoader, stopLoader, reset }: ReturnType<typeof useLoaderState>) {
+  useRouteChange(startLoader, stopLoader, reset);
   return null;
 }
 
-function TopLoaderInner({
+/** Top loading progress bar for the Next.js App Router. */
+export default function TopLoader({
   color = '#29D',
   height = 3,
   speed = 200,
@@ -86,43 +85,33 @@ function TopLoaderInner({
   crawlSpeed = 200,
   zIndex = 9999,
 }: TopLoaderProps) {
-  const { isLoading, progress, setProgress } = useLoaderContext();
-  const crawlIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const controllers = useLoaderControllers();
+  const { manual, navigation } = controllers;
+  const { state, crawlProgress } = getVisibleLoader(controllers);
+  const { configure: configureManual } = manual;
+  const { configure: configureNavigation, reset: resetNavigation } = navigation;
+  const initialProgress = Number.isNaN(initialPosition) ? 8 : Math.min(1, Math.max(0, initialPosition)) * 100;
+  const isLoading = state.phase !== 'idle';
+  const isCrawling = crawl && state.phase === 'loading' && !state.controlled;
+  const { progress } = state;
 
-  // Auto-crawl effect
   useEffect(() => {
-    if (isLoading && crawl) {
-      // Clear any existing interval
-      if (crawlIntervalRef.current) {
-        clearInterval(crawlIntervalRef.current);
-      }
+    configureManual(initialProgress, speed);
+    configureNavigation(initialProgress, speed);
+    return () => {
+      configureManual(0, 200);
+      configureNavigation(0, 200);
+    };
+  }, [initialProgress, speed, configureManual, configureNavigation]);
 
-      // Start crawling
-      let currentProgress = progress;
-      crawlIntervalRef.current = setInterval(() => {
-        currentProgress = Math.min(90, currentProgress + Math.random() * (0.1 - (currentProgress / 1000)));
-        setProgress(currentProgress);
-      }, crawlSpeed);
+  useEffect(() => resetNavigation, [resetNavigation]);
 
-      return () => {
-        if (crawlIntervalRef.current) {
-          clearInterval(crawlIntervalRef.current);
-        }
-      };
-    }
-    return undefined;
-  }, [isLoading, crawl, crawlSpeed, setProgress, progress]);
-
-  // Set initial position when loading starts
   useEffect(() => {
-    if (isLoading && progress === 0) {
-      setProgress(initialPosition * 100);
-    }
-  }, [isLoading, progress, initialPosition, setProgress]);
+    if (!isCrawling) return;
 
-  if (!isLoading && progress === 0) {
-    return null;
-  }
+    const timer = setInterval(crawlProgress, crawlSpeed);
+    return () => clearInterval(timer);
+  }, [isCrawling, crawlSpeed, crawlProgress]);
 
   const boxShadow = shadow
     ? `0 0 10px ${color}, 0 0 5px ${color}`
@@ -130,24 +119,34 @@ function TopLoaderInner({
 
   return (
     <>
-      <div
-        className="next-top-loader"
-        style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          height: `${height}px`,
-          background: color,
-          boxShadow,
-          transform: `translateX(${progress - 100}%)`,
-          transition: `transform ${speed}ms ${easing}`,
-          zIndex,
-        }}
-      />
-      {showSpinner && (
+      <Suspense fallback={null}>
+        <RouteChangeHandler {...navigation} />
+      </Suspense>
+      {(isLoading || progress > 0) && (
+        <div
+          className="next-top-loader"
+          role="progressbar"
+          aria-label="Loading"
+          aria-valuenow={Math.round(progress)}
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            height: `${height}px`,
+            background: color,
+            boxShadow,
+            pointerEvents: 'none',
+            transform: `translateX(${progress - 100}%)`,
+            transition: `transform ${speed}ms ${easing}`,
+            zIndex,
+          }}
+        />
+      )}
+      {showSpinner && isLoading && (
         <div
           className="next-top-loader-spinner"
+          aria-hidden="true"
           style={{
             position: 'fixed',
             top: '15px',
@@ -157,45 +156,11 @@ function TopLoaderInner({
             border: `2px solid ${color}`,
             borderRadius: '50%',
             borderTopColor: 'transparent',
+            pointerEvents: 'none',
             zIndex,
-            opacity: isLoading ? 1 : 0,
-            transition: `opacity ${speed}ms ${easing}`,
           }}
         />
       )}
-    </>
-  );
-}
-
-/**
- * TopLoader component for Next.js App Router
- * 
- * @example
- * ```tsx
- * // app/layout.tsx
- * import TopLoader, { LoaderProvider } from '@next-top-loader/core';
- * 
- * export default function RootLayout({ children }) {
- *   return (
- *     <html>
- *       <body>
- *         <LoaderProvider>
- *           <TopLoader color="#29D" height={3} />
- *           {children}
- *         </LoaderProvider>
- *       </body>
- *     </html>
- *   );
- * }
- * ```
- */
-export default function TopLoader(props: TopLoaderProps) {
-  return (
-    <>
-      <Suspense fallback={null}>
-        <RouteChangeHandler />
-      </Suspense>
-      <TopLoaderInner {...props} />
     </>
   );
 }

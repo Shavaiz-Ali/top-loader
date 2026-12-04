@@ -1,38 +1,66 @@
-# @next-top-loader/core
+# @shavaizali/next-top-loader
 
 A lightweight, customizable top loading progress bar for Next.js App Router applications. Works seamlessly with Next.js 13, 14, and 15.
 
-![NPM Version](https://img.shields.io/npm/v/@next-top-loader/core)
-![License](https://img.shields.io/npm/l/@next-top-loader/core)
-![Bundle Size](https://img.shields.io/bundlephobia/minzip/@next-top-loader/core)
+![NPM Version](https://img.shields.io/npm/v/@shavaizali/next-top-loader)
+![License](https://img.shields.io/npm/l/@shavaizali/next-top-loader)
+![Bundle Size](https://img.shields.io/bundlephobia/minzip/@shavaizali/next-top-loader)
 
 ## ✨ Features
 
 - ✅ **App Router Compatible** - Built specifically for Next.js 13+ App Router
-- ✅ **Automatic Detection** - Detects route changes using `usePathname()` and `useSearchParams()`
+- ✅ **Automatic Detection** - Shows progress for internal links and browser back and forward navigation
 - ✅ **Manual Control** - Programmatically trigger the loader for API calls or custom scenarios
 - ✅ **Highly Customizable** - 10+ configuration options for colors, animations, and behavior
 - ✅ **TypeScript First** - Written in TypeScript with full type definitions
-- ✅ **Zero Dependencies** - Only requires React as a peer dependency
+- ✅ **Zero Dependencies** - Uses Next.js, React, and React DOM as peer dependencies
 - ✅ **Lightweight** - Minimal bundle size impact with tree-shaking support
 - ✅ **Smooth Animations** - CSS-based animations with customizable easing
 
 ## 📦 Installation
 
 ```bash
-npm install @next-top-loader/core
+npm install @shavaizali/next-top-loader
 ```
 
 or
 
 ```bash
-yarn add @next-top-loader/core
+yarn add @shavaizali/next-top-loader
 ```
 
 or
 
-````bash
-pnpm add @next-top-loader/core
+```bash
+pnpm add @shavaizali/next-top-loader
+```
+
+## Quick Start
+
+Mount `LoaderProvider` and `TopLoader` in your App Router layout and import the stylesheet for the spinner animation and reduced-motion styles.
+
+```tsx
+import type { ReactNode } from "react";
+import TopLoader, { LoaderProvider } from "@shavaizali/next-top-loader";
+import "@shavaizali/next-top-loader/styles.css";
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <LoaderProvider>
+          <TopLoader />
+          {children}
+        </LoaderProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+## Configuration
+
+| Prop              | Type      | Default  | Description                                        |
 | ----------------- | --------- | -------- | -------------------------------------------------- |
 | `color`           | `string`  | `"#29D"` | Color of the progress bar                          |
 | `height`          | `number`  | `3`      | Height of the progress bar in pixels               |
@@ -54,7 +82,7 @@ You can manually control the loader for API calls, form submissions, or any asyn
 ```tsx
 "use client";
 
-import { useLoader } from "@next-top-loader/core";
+import { useLoader } from "@shavaizali/next-top-loader";
 
 export function MyComponent() {
   const { startLoader, stopLoader } = useLoader();
@@ -80,7 +108,7 @@ export function MyComponent() {
 ```tsx
 "use client";
 
-import { useLoader } from "@next-top-loader/core";
+import { useLoader } from "@shavaizali/next-top-loader";
 
 export function UploadComponent() {
   const { startLoader, stopLoader, setProgress } = useLoader();
@@ -98,7 +126,10 @@ export function UploadComponent() {
   };
 
   return (
-    <input type="file" onChange={(e) => handleUpload(e.target.files?.[0])} />
+    <input type="file" onChange={(e) => {
+      const file = e.target.files?.[0];
+      if (file) void handleUpload(file);
+    }} />
   );
 }
 ```
@@ -109,7 +140,7 @@ The `useLoader` hook provides three functions:
 
 - **`startLoader()`** - Start showing the loading bar
 - **`stopLoader()`** - Complete the loading animation and hide the bar
-- **`setProgress(progress: number)`** - Manually set progress (0-100)
+- **`setProgress(progress: number)`** - Set progress (0–100) and take over from automatic crawling for the current operation
 
 ## 🎨 Customization Examples
 
@@ -137,19 +168,16 @@ The `useLoader` hook provides three functions:
 
 ## 🧪 How It Works
 
-The package uses Next.js App Router hooks to detect navigation:
+The loader starts on an eligible internal link or a browser history change. `usePathname()` and `useSearchParams()` tell it when the destination commits. Hash-only links, same-URL links, modified clicks, external links, and links that open another tab are ignored. If a navigation never commits, the automatic loader clears after 10 seconds.
 
-1. **`usePathname()`** - Detects when the pathname changes
-2. **`useSearchParams()`** - Detects when search parameters change
-3. Automatically triggers the loading bar on any route transition
-4. Works with `<Link>`, `router.push()`, `router.replace()`, and server actions
+For programmatic navigation such as `router.push()`, `router.replace()`, or `router.refresh()`, use the manual controls with React's `useTransition` to track pending work. Use the same manual controls around asynchronous server actions. Manual progress takes precedence while a manually controlled operation is active.
 
 ## 📝 TypeScript Support
 
 The package is written in TypeScript and includes full type definitions:
 
 ```tsx
-import TopLoader, { TopLoaderProps, useLoader } from "@next-top-loader/core";
+import type { TopLoaderProps } from "@shavaizali/next-top-loader";
 
 // All props are typed
 const config: TopLoaderProps = {
@@ -157,18 +185,16 @@ const config: TopLoaderProps = {
   height: 3,
 };
 
-// Hook return types are inferred
-const { startLoader, stopLoader, setProgress } = useLoader();
 ```
 
 ## ⚠️ Important Notes
 
-1. **Client Component Required**: The `TopLoader` component must be used in a client component context. If you're adding it to a Server Component layout, make sure it's wrapped properly.
+1. **Client Hooks**: Call `useLoader()` in a Client Component under `LoaderProvider`. You can mount `LoaderProvider` and `TopLoader` directly in a Server Component layout.
 
 2. **CSS Import**: Don't forget to import the styles:
 
    ```tsx
-   import "@next-top-loader/core/styles.css";
+   import "@shavaizali/next-top-loader/styles.css";
    ```
 
 3. **App Router Only**: This package is designed specifically for the Next.js App Router (Next.js 13+). It will not work with the Pages Router.
@@ -191,24 +217,24 @@ Contributions are welcome! Please follow these steps:
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/next-top-loader.git
+git clone https://github.com/Shavaiz-Ali/next-top-loader.git
 cd next-top-loader
 
 # Install dependencies
-npm install
+npm ci
 
 # Build the package
 npm run build
 
 # Run the demo app
 cd example
-npm install
+npm ci
 npm run dev
 ```
 
 ## 📄 License
 
-MIT © [Your Name]
+MIT © Shavaiz Ali
 
 ## 🙏 Acknowledgments
 
@@ -261,20 +287,19 @@ Source files (`/src`) and example app are excluded via `.npmignore`.
 
 ## 🔗 Links
 
-- [NPM Package](https://www.npmjs.com/package/@next-top-loader/core)
-- [GitHub Repository](https://github.com/yourusername/next-top-loader)
-- [Report Issues](https://github.com/yourusername/next-top-loader/issues)
+- [NPM Package](https://www.npmjs.com/package/@shavaizali/next-top-loader)
+- [GitHub Repository](https://github.com/Shavaiz-Ali/next-top-loader)
+- [Report Issues](https://github.com/Shavaiz-Ali/next-top-loader/issues)
 - [Next.js Documentation](https://nextjs.org/docs)
 
 ## 💬 Support
 
 If you have questions or need help:
 
-1. Check the [documentation](#-quick-start)
-2. Search [existing issues](https://github.com/yourusername/next-top-loader/issues)
-3. Open a [new issue](https://github.com/yourusername/next-top-loader/issues/new)
+1. Check the [documentation](#quick-start)
+2. Search [existing issues](https://github.com/Shavaiz-Ali/next-top-loader/issues)
+3. Open a [new issue](https://github.com/Shavaiz-Ali/next-top-loader/issues/new)
 
 ---
 
 **Made with ❤️ for the Next.js community**
-````

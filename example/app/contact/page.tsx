@@ -48,8 +48,8 @@ export default function Contact() {
         <div style={{ marginTop: '3rem' }}>
           <h3 style={{ fontSize: '1.8rem', marginBottom: '1rem' }}>Quick Links</h3>
           <ul style={{ marginLeft: '2rem', lineHeight: '2' }}>
-            <li>GitHub Repository: <code>https://github.com/yourusername/next-top-loader</code></li>
-            <li>NPM Package: <code>@next-top-loader/core</code></li>
+            <li><a href="https://github.com/Shavaiz-Ali/next-top-loader">GitHub repository</a></li>
+            <li><a href="https://www.npmjs.com/package/@shavaizali/next-top-loader">npm package</a></li>
             <li>License: MIT</li>
           </ul>
         </div>

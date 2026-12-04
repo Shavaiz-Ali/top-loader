@@ -1,9 +1,9 @@
 "use client";
 
-import { useLoaderContext, LoaderContextValue } from '../context';
+import { useLoaderControllers, type LoaderContextValue } from '../context.js';
 
 export function useLoader(): Pick<LoaderContextValue, 'startLoader' | 'stopLoader' | 'setProgress'> {
-  const { startLoader, stopLoader, setProgress } = useLoaderContext();
+  const { manual: { startLoader, stopLoader, setProgress } } = useLoaderControllers();
   
   return {
     startLoader,

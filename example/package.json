@@ -1,5 +1,5 @@
 {
-  "name": "next-top-loader-example",
+  "name": "routebar-docs",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -7,11 +7,13 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
+    "pretest:e2e": "npm --prefix .. run test:fixtures",
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@shavaizali/next-top-loader": "file:..",
-    "next": "^15.5.29",
+    "@fontsource-variable/inter": "^5.3.0",
+    "@shavaizali/routebar": "file:..",
+    "next": "^16.5.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

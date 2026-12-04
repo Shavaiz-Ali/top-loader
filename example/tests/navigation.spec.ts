@@ -1,10 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const routes = [
-  { path: '/', link: 'Home', heading: 'Next Top Loader' },
-  { path: '/about', link: 'About', heading: 'About Next Top Loader' },
-  { path: '/demo', link: 'Demo', heading: 'Interactive Demo' },
-  { path: '/contact', link: 'Contact', heading: 'Contact & Support' },
+  { path: '/', link: 'Routebar home', heading: 'One progress bar. Any framework.' },
+  { path: '/about', link: 'About', heading: 'About Routebar' },
+  { path: '/demo', link: 'Playground', heading: 'Playground' },
+  { path: '/contact', link: 'Support', heading: 'Support' },
+  { path: '/docs', link: 'Docs', heading: 'Get started' },
 ];
 
 function progressBar(page: Page) {
@@ -45,17 +46,17 @@ for (const source of routes) {
     const trackedDocument = await countProgressStarts(page);
 
     for (const target of routes.filter(({ path }) => path !== source.path)) {
-      await page.getByRole('navigation').getByRole('link', { name: target.link, exact: true }).click();
+      await page.getByRole('link', { name: target.link, exact: true }).click();
       await expect(page).toHaveURL(target.path);
       await expect(page.locator('main').getByRole('heading', { name: target.heading, exact: true })).toBeVisible();
       await expect(progressBar(page)).toHaveCount(0);
 
-      await page.getByRole('navigation').getByRole('link', { name: source.link, exact: true }).click();
+      await page.getByRole('link', { name: source.link, exact: true }).click();
       await expect(page).toHaveURL(source.path);
       await expect(progressBar(page)).toHaveCount(0);
     }
 
-    await expect(trackedDocument).toHaveAttribute('data-progress-starts', '6');
+    await expect(trackedDocument).toHaveAttribute('data-progress-starts', String((routes.length - 1) * 2));
     expect(errors).toEqual([]);
   });
 }
@@ -66,23 +67,23 @@ test('requests an unknown path and renders the Next.js 404 page', async ({ page 
   await expect(progressBar(page)).toHaveCount(0);
 });
 
-test('shows progress while a query navigation is pending and settles on commit', async ({ page }) => {
-  await openDemo(page);
-  const trackedDocument = await countProgressStarts(page);
+test('shows progress while a new route is pending and settles on commit', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
 
-  const isQueryNavigation = (url: URL) => url.pathname === '/demo' && url.searchParams.get('example') === 'navigation';
+  const isVueGuide = (url: URL) => /^\/docs\/vue(?:[/.]|$)/.test(url.pathname);
   let releaseRequest!: () => void;
   const requestGate = new Promise<void>((resolve) => { releaseRequest = resolve; });
-  await page.route(isQueryNavigation, async (route) => {
+  await page.route(isVueGuide, async (route) => {
     await requestGate;
     await route.continue();
   });
 
   try {
-    const request = page.waitForRequest((pending) => isQueryNavigation(new URL(pending.url())));
-    await page.getByRole('link', { name: 'Change query' }).click();
+    const request = page.waitForRequest((pending) => isVueGuide(new URL(pending.url())), { timeout: 10_000 });
+    await page.getByRole('link', { name: 'Vue', exact: true }).click();
     await request;
-    await expect(page).toHaveURL('/demo');
+    await expect(page).toHaveURL('/');
     await expect(progressBar(page)).toBeVisible();
     await expect(page.locator('.next-top-loader-spinner')).toHaveCSS('animation-name', 'next-top-loader-spinner-rotation');
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -92,6 +93,15 @@ test('shows progress while a query navigation is pending and settles on commit',
     releaseRequest();
   }
 
+  await expect(page).toHaveURL('/docs/vue');
+  await expect(progressBar(page)).toHaveCount(0);
+});
+
+test('tracks query and history navigation while ignoring hash changes', async ({ page }) => {
+  await openDemo(page);
+  const trackedDocument = await countProgressStarts(page);
+
+  await page.getByRole('link', { name: 'Change query' }).click();
   await expect(page).toHaveURL('/demo?example=navigation');
   await expect(progressBar(page)).toHaveCount(0);
 
@@ -116,7 +126,7 @@ test('shows progress while a query navigation is pending and settles on commit',
 test('ignores same-page, external, new-tab, download, and modified clicks', async ({ page }) => {
   await openDemo(page);
 
-  await page.getByRole('navigation').getByRole('link', { name: 'Demo' }).click();
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Playground' }).click();
   await expect(progressBar(page)).toHaveCount(0);
 
   await page.evaluate(() => {
@@ -169,7 +179,7 @@ test('runs all manual demos, preserves completed progress, and supports immediat
   await openDemo(page);
   await page.clock.pauseAt(now + 60_000);
 
-  const bar = progressBar(page);
+  const bar = page.getByRole('progressbar', { name: 'Playground loading' });
   const api = page.getByRole('button', { name: 'Simulate API Call (2s)' });
   const custom = page.getByRole('button', { name: 'Custom Progress Steps' });
   const progressive = page.getByRole('button', { name: 'Progressive Loading' });

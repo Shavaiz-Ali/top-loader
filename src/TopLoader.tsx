@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, Suspense } from 'react';
+import { useEffect } from 'react';
 import { getVisibleLoader, useLoaderControllers } from './context.js';
-import type { useLoaderState } from './hooks/useLoaderState.js';
-import { useRouteChange } from './hooks/useRouteChange.js';
+import { duration, initialPercent } from './progress.js';
 
 export interface TopLoaderProps {
   /**
@@ -67,12 +66,7 @@ export interface TopLoaderProps {
   zIndex?: number;
 }
 
-function RouteChangeHandler({ startLoader, stopLoader, reset }: ReturnType<typeof useLoaderState>) {
-  useRouteChange(startLoader, stopLoader, reset);
-  return null;
-}
-
-/** Top loading progress bar for the Next.js App Router. */
+/** Top loading progress bar for React applications. */
 export default function TopLoader({
   color = '#29D',
   height = 3,
@@ -90,26 +84,27 @@ export default function TopLoader({
   const { state, crawlProgress } = getVisibleLoader(controllers);
   const { configure: configureManual } = manual;
   const { configure: configureNavigation, reset: resetNavigation } = navigation;
-  const initialProgress = Number.isNaN(initialPosition) ? 8 : Math.min(1, Math.max(0, initialPosition)) * 100;
+  const initialProgress = initialPercent(initialPosition);
+  const animationSpeed = duration(speed, 200);
   const isLoading = state.phase !== 'idle';
   const isCrawling = crawl && state.phase === 'loading' && !state.controlled;
   const { progress } = state;
 
   useEffect(() => {
-    configureManual(initialProgress, speed);
-    configureNavigation(initialProgress, speed);
+    configureManual(initialProgress, animationSpeed);
+    configureNavigation(initialProgress, animationSpeed);
     return () => {
       configureManual(0, 200);
       configureNavigation(0, 200);
     };
-  }, [initialProgress, speed, configureManual, configureNavigation]);
+  }, [initialProgress, animationSpeed, configureManual, configureNavigation]);
 
   useEffect(() => resetNavigation, [resetNavigation]);
 
   useEffect(() => {
     if (!isCrawling) return;
 
-    const timer = setInterval(crawlProgress, crawlSpeed);
+    const timer = setInterval(crawlProgress, duration(crawlSpeed, 200, 16));
     return () => clearInterval(timer);
   }, [isCrawling, crawlSpeed, crawlProgress]);
 
@@ -119,9 +114,6 @@ export default function TopLoader({
 
   return (
     <>
-      <Suspense fallback={null}>
-        <RouteChangeHandler {...navigation} />
-      </Suspense>
       {(isLoading || progress > 0) && (
         <div
           className="next-top-loader"
@@ -133,12 +125,12 @@ export default function TopLoader({
             top: 0,
             left: 0,
             right: 0,
-            height: `${height}px`,
+            height: `${duration(height, 3)}px`,
             background: color,
             boxShadow,
             pointerEvents: 'none',
             transform: `translateX(${progress - 100}%)`,
-            transition: `transform ${speed}ms ${easing}`,
+            transition: `transform ${animationSpeed}ms ${easing}`,
             zIndex,
           }}
         />

@@ -1,95 +1,47 @@
-'use client';
-
 import Link from 'next/link';
+import { Copy } from './components/copy';
+import { HeroPreview } from './components/hero-preview';
+
+const install = 'npm install @shavaizali/routebar';
+const integrations = [
+  ['JavaScript', 'javascript', 'JS', 'javascript'],
+  ['React', 'react', 'Re', 'react'],
+  ['Next.js', 'next', 'N', 'next'],
+  ['Vue', 'vue', 'V', 'vue'],
+  ['Angular', 'angular', 'A', 'angular'],
+  ['SvelteKit', 'svelte', 'S', 'svelte'],
+  ['Solid', 'solid', 'So', 'solid'],
+];
 
 export default function Home() {
   return (
-    <div className="hero">
-      <h1>Next Top Loader</h1>
-      <p>A beautiful, customizable loading bar for Next.js App Router</p>
-      
-      <div className="button-group">
-        <Link href="/about" className="button">
-          View About Page
-        </Link>
-        <Link href="/demo" className="button">
-          Try Demo
-        </Link>
-      </div>
-
-      <div className="card-grid">
-        <div className="card">
-          <h3>🚀 Easy to Use</h3>
-          <p>
-            Simply add the TopLoader component to your root layout and it works automatically.
-            No complex setup required.
-          </p>
+    <>
+      <section className="shell hero" aria-labelledby="hero-heading">
+        <div className="hero-copy">
+          <p className="eyebrow">Open-source JavaScript library</p>
+          <h1 id="hero-heading">One progress bar.<br /><em>Any framework.</em></h1>
+          <p className="hero-description">Give users instant feedback during navigation and async work. Use a router integration or plug the JavaScript core into your own app.</p>
+          <div className="hero-actions">
+            <Link className="button primary" href="/docs">Get started</Link>
+            <Link className="button secondary" href="/demo">Try the playground</Link>
+          </div>
+          <div className="install-line"><span aria-hidden="true">$</span><code>{install}</code><Copy text={install} label="Copy install command" /></div>
         </div>
-
-        <div className="card">
-          <h3>🎨 Fully Customizable</h3>
-          <p>
-            Customize colors, height, speed, easing, shadow, spinner, and more to match your
-            brand perfectly.
-          </p>
+        <HeroPreview />
+      </section>
+      <section className="shell integrations" aria-labelledby="integrations-heading">
+        <div className="section-heading"><h2 id="integrations-heading">Choose your stack</h2><Link href="/docs">Browse all guides</Link></div>
+        <div className="framework-grid">
+          {integrations.map(([name, slug, mark, style]) => (
+            <Link key={slug} href={`/docs/${slug}`} prefetch={false}><span className={`framework-mark ${style}`} aria-hidden="true">{mark}</span>{name}</Link>
+          ))}
         </div>
-
-        <div className="card">
-          <h3>⚡ Lightweight</h3>
-          <p>
-            No dependencies beyond Next.js and React. Tree-shakeable and optimized for minimal bundle size
-            impact.
-          </p>
-        </div>
-
-        <div className="card">
-          <h3>🔄 Auto Detection</h3>
-          <p>
-            Shows progress for internal links and browser back and forward navigation.
-          </p>
-        </div>
-
-        <div className="card">
-          <h3>🎯 Manual Control</h3>
-          <p>
-            Trigger the loader manually for API calls, form submissions, or any async operation
-            you want to show progress for.
-          </p>
-        </div>
-
-        <div className="card">
-          <h3>📦 TypeScript</h3>
-          <p>
-            Written in TypeScript with full type definitions included. Get autocomplete and type
-            safety out of the box.
-          </p>
-        </div>
-      </div>
-
-      <div className="content-section" style={{ marginTop: '3rem' }}>
-        <h2>Quick Start</h2>
-        <p>Install the package:</p>
-        <pre><code>npm install @shavaizali/next-top-loader</code></pre>
-        
-        <p style={{ marginTop: '1.5rem' }}>Add to your root layout:</p>
-        <pre><code>{`import TopLoader, { LoaderProvider } from '@shavaizali/next-top-loader';
-import '@shavaizali/next-top-loader/styles.css';
-
-export default function RootLayout({ children }) {
-  return (
-    <html>
-      <body>
-        <LoaderProvider>
-          <TopLoader color="#0070f3" height={3} />
-          {children}
-        </LoaderProvider>
-      </body>
-    </html>
-  );
-}`}</code></pre>
-        
-        <p style={{ marginTop: '1.5rem' }}>That's it! The loader will now show automatically on route changes.</p>
-      </div>
-    </div>
+      </section>
+      <section className="shell capabilities" aria-label="Routebar capabilities">
+        <article><h2>Connect to your router</h2><p>Show progress during navigation, including programmatic redirects and canceled transitions where your router exposes those events.</p><Link className="text-link" href="/docs#frameworks">Find your integration</Link></article>
+        <article><h2>Track any async task</h2><p>Wrap a request or control progress directly. Overlapping operations keep the bar visible until the last one settles.</p><Link className="text-link" href="/docs/api#methods">Read the core API</Link></article>
+        <article><h2>Customize the loader</h2><p>Set the color, height, and easing. The default stylesheet respects reduced-motion preferences.</p><Link className="text-link" href="/demo">Open the playground</Link></article>
+      </section>
+    </>
   );
 }

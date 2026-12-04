@@ -1,10 +1,37 @@
-/* Next Top Loader Styles */
+.routebar {
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--routebar-height, 3px);
+  background: var(--routebar-color, #29d);
+  z-index: var(--routebar-z-index, 9999);
+  transform: translateX(var(--routebar-offset, -100%));
+  transition: transform var(--routebar-speed, 200ms) var(--routebar-easing, ease);
+}
 
+.routebar-shadow {
+  box-shadow: 0 0 10px var(--routebar-color, #29d), 0 0 5px var(--routebar-color, #29d);
+}
+
+.routebar-spinner {
+  position: fixed;
+  top: 15px;
+  right: 15px;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--routebar-color, #29d);
+  border-top-color: transparent;
+  border-radius: 50%;
+  z-index: var(--routebar-z-index, 9999);
+}
+
+.routebar,
 .next-top-loader {
   pointer-events: none;
   will-change: transform;
 }
 
+.routebar-spinner,
 .next-top-loader-spinner {
   pointer-events: none;
   animation: next-top-loader-spinner-rotation 0.4s linear infinite;
@@ -21,10 +48,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .routebar,
   .next-top-loader {
     transition: none !important;
   }
 
+  .routebar-spinner,
   .next-top-loader-spinner {
     animation: none;
   }

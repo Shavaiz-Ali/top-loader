@@ -1,19 +1,8 @@
-# Next Top Loader - Example App
+# Routebar documentation and playground
 
-This demo shows how to use `@shavaizali/next-top-loader` in a Next.js App Router application.
+From the repository root:
 
-## Features Demonstrated
-
-- ✅ Automatic route change detection
-- ✅ Manual loader triggering
-- ✅ Custom progress control
-- ✅ Various configuration options
-
-## Getting Started
-
-From the repository root, install dependencies and build the loader. Then install and start the example.
-
-```bash
+```sh
 npm ci
 npm run build
 cd example
@@ -21,31 +10,28 @@ npm ci
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser.
+Open `http://localhost:3000`. The site includes the framework guides, API reference, and an interactive playground for colors, height, animation speed, spinner, crawl, and exact progress.
 
-## Pages
+The example installs a copy of the local package from `file:..`. Rebuild from the repository root and run `npm ci` from `example` after changing the library.
 
-- **Home** (`/`) - Overview and quick start guide
-- **About** (`/about`) - Feature details
-- **Demo** (`/demo`) - Interactive manual trigger examples
-- **Contact** (`/contact`) - Support information
+## Deploying on Vercel
 
-## Try It Out
+Set **Root Directory** to `example`, use the Next.js framework preset, and enable **Include source files outside of the Root Directory** so Vercel can build the parent package. The checked-in `vercel.json` installs and builds Routebar before installing the docs app.
 
-1. Navigate between pages to see automatic route detection
-2. Visit the Demo page to try manual triggering
-3. Observe the smooth loading animations
+To reproduce the Vercel build from a fresh checkout, run these commands from `example`:
 
-## Local Development
+```sh
+npm --prefix .. run install:docs
+npm run build
+```
 
-The example installs a copy of the local package from `file:..`. After editing the loader, rebuild it from the root and run `npm ci` again from `example` to install the updated build.
+## Production checks
 
-## Browser tests
-
-Run these commands from `example` after installing the local package. The test runner starts the production server on port 3100.
-
-```bash
+```sh
 npx playwright install chromium
 npm run build
+npm run typecheck
 npm run test:e2e
 ```
+
+The browser runner builds its framework fixtures before testing and starts the production server on port 3100. For a locally installed Chromium-based browser, set `PLAYWRIGHT_BROWSER_CHANNEL` to its Playwright channel name, such as `chrome` or `msedge`.

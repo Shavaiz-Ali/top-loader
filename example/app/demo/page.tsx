@@ -1,160 +1,108 @@
 'use client';
 
-import { useLoader } from "@shavaizali/next-top-loader";
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
+import { createRoutebar, type ProgressState, type Routebar } from '@shavaizali/routebar';
+import { Code } from '../components/code';
 
-type ProgressStep = { duration: number; progress?: number };
+type Step = { duration: number; progress?: number };
+const idle: ProgressState = { phase: 'idle', progress: 0, controlled: false };
+const initial = { color: '#2251e2', height: 4, speed: 200, showSpinner: true, crawl: true };
 
-export default function Demo() {
-  const { startLoader, stopLoader, setProgress } = useLoader();
-  const [isLoading, setIsLoading] = useState(false);
+export default function Playground() {
+  const target = useRef<HTMLDivElement>(null);
+  const bar = useRef<Routebar | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [settings, setSettings] = useState(initial);
+  const [state, setState] = useState(idle);
+  const [running, setRunning] = useState(false);
 
-  useEffect(() => () => {
-    if (timer.current !== null) {
-      clearTimeout(timer.current);
-      stopLoader();
-    }
-  }, [stopLoader]);
+  useEffect(() => {
+    if (!target.current) return;
+    const loader = createRoutebar({ ...settings, target: target.current, label: 'Playground loading' });
+    bar.current = loader;
+    const unsubscribe = loader.subscribe(setState);
 
-  function simulate(steps: ProgressStep[]) {
-    if (timer.current !== null) return;
+    return () => {
+      if (timer.current !== null) clearTimeout(timer.current);
+      timer.current = null;
+      unsubscribe();
+      loader.destroy();
+      bar.current = null;
+    };
+  }, [settings]);
 
-    setIsLoading(true);
-    startLoader();
+  function simulate(steps: Step[]) {
+    const loader = bar.current;
+    if (!loader || timer.current !== null) return;
+
+    setRunning(true);
+    loader.start();
 
     function playStep(index: number) {
       const step = steps[index];
       if (!step) {
         timer.current = null;
-        stopLoader();
-        setIsLoading(false);
+        loader?.finish();
+        setRunning(false);
         return;
       }
-
-      if (step.progress !== undefined) setProgress(step.progress);
+      if (step.progress !== undefined) loader?.setProgress(step.progress);
       timer.current = setTimeout(() => playStep(index + 1), step.duration);
     }
 
     playStep(0);
   }
 
-  return (
-    <div>
-      <div className="content-section">
-        <h2>Interactive Demo</h2>
-        <p>
-          Click the buttons below to see manual loader triggering in action. This is useful for
-          showing progress during API calls, form submissions, or any async operation.
-        </p>
+  function reset() {
+    if (timer.current !== null) clearTimeout(timer.current);
+    timer.current = null;
+    bar.current?.reset();
+    setRunning(false);
+  }
 
-        <div style={{ marginTop: '2rem' }}>
-          <h3 style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>Manual Triggers</h3>
-          
-          <div className="button-group" style={{ justifyContent: 'flex-start' }}>
-            <button 
-              className="button" 
-              onClick={() => simulate([{ duration: 2000 }])}
-              disabled={isLoading}
-            >
-              Simulate API Call (2s)
-            </button>
-            
-            <button 
-              className="button" 
-              onClick={() => simulate(Array.from({ length: 11 }, (_, index) => ({
-                progress: index * 10,
-                duration: 200,
-              })))}
-              disabled={isLoading}
-            >
-              Progressive Loading
-            </button>
-            
-            <button 
-              className="button" 
-              onClick={() => simulate([
-                { progress: 30, duration: 1000 },
-                { progress: 60, duration: 1000 },
-                { progress: 90, duration: 500 },
-              ])}
-              disabled={isLoading}
-            >
-              Custom Progress Steps
-            </button>
-          </div>
-        </div>
+  function updateSettings<K extends keyof typeof initial>(key: K, value: (typeof initial)[K]) {
+    reset();
+    setSettings((current) => ({ ...current, [key]: value }));
+  }
 
-        <div style={{ marginTop: '3rem' }}>
-          <h3 style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>Navigation Triggers</h3>
-          <div className="button-group" style={{ justifyContent: 'flex-start' }}>
-            <Link className="button" href="/demo?example=navigation" prefetch={false}>Change query</Link>
-            <Link className="button" href="#code-example">Jump to code</Link>
-          </div>
-        </div>
-
-        <div id="code-example" style={{ marginTop: '3rem' }}>
-          <h3 style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>Code Example</h3>
-          <pre><code>{`'use client';
-
-import { useLoader } from '@shavaizali/next-top-loader';
-
-function MyComponent() {
-  const { startLoader, stopLoader } = useLoader();
-
-  const handleClick = async () => {
-    startLoader();
-    
-    try {
-      await fetch('/api/data');
-    } finally {
-      stopLoader();
-    }
-  };
+  const code = `const bar = createRoutebar({\n  color: '${settings.color}',\n  height: ${settings.height},\n  speed: ${settings.speed},\n  showSpinner: ${settings.showSpinner},\n  crawl: ${settings.crawl},\n});`;
 
   return (
-    <button onClick={handleClick}>
-      Load Data
-    </button>
-  );
-}`}</code></pre>
+    <section className="shell demo">
+      <p className="eyebrow">Live demo</p>
+      <h1>Playground</h1>
+      <p className="lede">Customize a loader, then run a simulated request or set exact progress values.</p>
+      <div className="playground-grid">
+        <div className="playground-main">
+          <div ref={target} className="playground-display">
+            <strong className="display-value">{Math.round(state.progress)}%</strong>
+            <span className="display-label" role="status">{state.phase === 'idle' ? 'Ready' : state.phase === 'loading' ? 'Loading' : 'Complete'}</span>
+          </div>
+          <div className="playground-actions">
+            <button type="button" className="button primary" onClick={() => simulate([{ duration: 2000 }])} disabled={running}>Simulate API Call (2s)</button>
+            <button type="button" className="button secondary" onClick={() => simulate(Array.from({ length: 11 }, (_, index) => ({ progress: index * 10, duration: 200 })))} disabled={running}>Progressive Loading</button>
+            <button type="button" className="button secondary" onClick={() => simulate([{ progress: 30, duration: 1000 }, { progress: 60, duration: 1000 }, { progress: 90, duration: 500 }])} disabled={running}>Custom Progress Steps</button>
+            <button type="button" className="button secondary" onClick={reset}>Reset</button>
+          </div>
         </div>
-
-        <div style={{ marginTop: '3rem' }}>
-          <h3 style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>With Progress Control</h3>
-          <pre><code>{`'use client';
-
-import { useLoader } from '@shavaizali/next-top-loader';
-
-function UploadComponent() {
-  const { startLoader, stopLoader, setProgress } = useLoader();
-
-  const handleUpload = async (file) => {
-    startLoader();
-    
-    // Simulate upload progress
-    for (let i = 0; i <= 100; i += 10) {
-      setProgress(i);
-      await uploadChunk(file, i);
-    }
-    
-    stopLoader();
-  };
-
-  return <input type="file" onChange={handleUpload} />;
-}`}</code></pre>
-        </div>
-
-        <div style={{ marginTop: '3rem', padding: '1.5rem', background: 'rgba(255,255,255,0.05)', borderRadius: '8px' }}>
-          <h4 style={{ fontSize: '1.2rem', marginBottom: '0.5rem' }}>💡 Tip</h4>
-          <p style={{ opacity: 0.9 }}>
-            The loader automatically detects route changes, but you can also trigger it manually
-            for any async operation. This gives you full control over when and how to show loading
-            states to your users.
-          </p>
-        </div>
+        <aside className="playground-controls" aria-label="Loader settings">
+          <h2>Appearance</h2>
+          <div className="settings-grid">
+            <label className="setting">Color <input type="color" value={settings.color} onChange={(event) => updateSettings('color', event.target.value)} /></label>
+            <label className="setting">Height ({settings.height}px) <input type="range" min="1" max="12" value={settings.height} onChange={(event) => updateSettings('height', Number(event.target.value))} /></label>
+            <label className="setting">Speed ({settings.speed}ms) <input type="range" min="0" max="600" step="25" value={settings.speed} onChange={(event) => updateSettings('speed', Number(event.target.value))} /></label>
+            <label className="setting">Spinner <input type="checkbox" checked={settings.showSpinner} onChange={(event) => updateSettings('showSpinner', event.target.checked)} /></label>
+            <label className="setting">Automatic crawl <input type="checkbox" checked={settings.crawl} onChange={(event) => updateSettings('crawl', event.target.checked)} /></label>
+          </div>
+        </aside>
       </div>
-    </div>
+      <div className="demo-links">
+        <span>Test Next.js navigation</span>
+        <Link className="text-link" href="/demo?example=navigation" prefetch={false}>Change query</Link>
+        <Link className="text-link" href="#code-example">Jump to code</Link>
+      </div>
+      <div id="code-example"><Code name="Current configuration" code={code} /></div>
+    </section>
   );
 }

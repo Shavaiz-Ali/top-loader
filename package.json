@@ -1,7 +1,7 @@
 {
-  "name": "@shavaizali/next-top-loader",
-  "version": "1.0.1",
-  "description": "A lightweight, customizable top loading progress bar for Next.js App Router",
+  "name": "@shavaizali/routebar",
+  "version": "1.0.0",
+  "description": "A framework-independent top progress bar with Next.js, React, Vue Router, and Angular Router integrations",
   "type": "module",
   "main": "./dist/cjs/index.js",
   "types": "./dist/index.d.ts",
@@ -16,6 +16,40 @@
         "default": "./dist/cjs/index.js"
       }
     },
+    "./react": {
+      "import": {
+        "types": "./dist/react.d.ts",
+        "default": "./dist/react.js"
+      },
+      "require": {
+        "types": "./dist/cjs/react.d.ts",
+        "default": "./dist/cjs/react.js"
+      }
+    },
+    "./next": {
+      "import": {
+        "types": "./dist/next.d.ts",
+        "default": "./dist/next.js"
+      },
+      "require": {
+        "types": "./dist/cjs/next.d.ts",
+        "default": "./dist/cjs/next.js"
+      }
+    },
+    "./vue": {
+      "import": {
+        "types": "./dist/vue.d.ts",
+        "default": "./dist/vue.js"
+      },
+      "require": {
+        "types": "./dist/cjs/vue.d.ts",
+        "default": "./dist/cjs/vue.js"
+      }
+    },
+    "./angular": {
+      "types": "./dist/angular.d.ts",
+      "import": "./dist/angular.js"
+    },
     "./styles.css": "./dist/styles.css"
   },
   "files": [
@@ -24,38 +58,48 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "tsc && tsc --module CommonJS --moduleResolution Node --outDir dist/cjs && npm run copy-styles",
-    "copy-styles": "node scripts/prepare-dist.js",
+    "build": "tsc && node scripts/prepare-dist.js",
     "prepack": "npm run build",
-    "dev": "npm run build && tsc --watch"
+    "install:docs": "npm ci --include=dev && npm run build && npm --prefix example ci --include=dev",
+    "dev": "tsc --watch",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "test:fixtures": "node scripts/build-fixtures.js"
   },
   "keywords": [
-    "next",
-    "nextjs",
-    "next.js",
-    "toploader",
+    "loading-bar",
     "progress",
-    "loading",
-    "router",
-    "app-router",
     "navigation",
     "react",
+    "nextjs",
+    "vue",
+    "angular",
+    "javascript",
     "typescript"
   ],
   "author": "shavaizali",
   "license": "MIT",
   "peerDependencies": {
-    "next": "^13.0.0 || ^14.0.0 || ^15.0.0",
+    "@angular/router": "^20.0.0 || ^21.0.0 || ^22.0.0",
+    "next": "^13.0.0 || ^14.0.0 || ^15.0.0 || ^16.0.0",
     "react": "^18.0.0 || ^19.0.0",
-    "react-dom": "^18.0.0 || ^19.0.0"
+    "vue-router": "^4.0.0"
   },
   "devDependencies": {
+    "@angular/common": "^21.2.27",
+    "@angular/compiler": "^21.2.27",
+    "@angular/core": "^21.2.27",
+    "@angular/platform-browser": "^21.2.27",
+    "@angular/router": "^21.2.27",
     "@types/react": "^18.2.0",
     "@types/react-dom": "^18.2.0",
-    "next": "^15.5.29",
+    "esbuild": "^0.28.2",
+    "next": "^16.5.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "typescript": "^5.3.0"
+    "rxjs": "^7.8.0",
+    "typescript": "^5.3.0",
+    "vue": "^3.5.0",
+    "vue-router": "^4.6.5"
   },
   "overrides": {
     "next": {
@@ -65,5 +109,19 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/Shavaiz-Ali/next-top-loader"
+  },
+  "peerDependenciesMeta": {
+    "@angular/router": {
+      "optional": true
+    },
+    "next": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "vue-router": {
+      "optional": true
+    }
   }
 }

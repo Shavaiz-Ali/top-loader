@@ -95,6 +95,31 @@ test('follows the system theme and persists the chosen theme across routes and r
   await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
 });
 
+test('offers project support links and fits the GitHub shortcut in the header', async ({ page }) => {
+  const repository = 'https://github.com/Shavaiz-Ali/top-loader';
+  await page.goto('/contact');
+  await expect(page.getByRole('link', { name: 'Star the repository' })).toHaveAttribute('href', repository);
+  await expect(page.getByRole('link', { name: 'Discuss sponsorship' })).toHaveAttribute('href', `${repository}/issues/new?title=Sponsorship%20inquiry`);
+  await expect(page.getByRole('link', { name: 'GitHub issues' })).toHaveAttribute('href', `${repository}/issues`);
+  await expect(page.getByRole('link', { name: 'Read the documentation' })).toHaveAttribute('href', '/docs');
+
+  const header = page.getByRole('banner');
+  const github = header.getByRole('link', { name: 'GitHub repository' });
+  await expect(github).toHaveAttribute('href', repository);
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 840 });
+    await expect(github).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), `page width at ${width}px`).toBe(width);
+    const overlaps = await header.evaluate((element) => {
+      const controls = Array.from(element.querySelectorAll('.brand, .search-trigger, .primary-nav a, .theme-toggle'));
+      const boxes = controls.map((control) => control.getBoundingClientRect());
+      return boxes.some((a, index) => boxes.slice(index + 1).some((b) =>
+        a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top));
+    });
+    expect(overlaps, `header controls at ${width}px`).toBe(false);
+  }
+});
+
 test('runs the hero example and copies the installation command', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/');

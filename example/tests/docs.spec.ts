@@ -24,6 +24,30 @@ test('shows a 404 for an unknown framework guide', async ({ page }) => {
   await expect(page.getByRole('heading', { name: '404' })).toBeVisible();
 });
 
+test('keeps the documentation sidebar below the header when scrolling to the footer', async ({ page }) => {
+  await page.setViewportSize({ width: 1536, height: 740 });
+  await page.goto('/');
+  const header = page.getByRole('banner');
+  const menu = page.getByRole('navigation', { name: 'Documentation', exact: true });
+  const firstLink = menu.getByRole('link', { name: 'Overview', exact: true });
+  const lastLink = menu.getByRole('link', { name: 'API reference' });
+  const outline = page.getByRole('navigation', { name: 'On this page' });
+  const initialTop = (await menu.boundingBox())!.y;
+
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(page.getByRole('contentinfo')).toBeInViewport();
+  await expect.poll(async () => (await menu.boundingBox())!.y).toBeGreaterThanOrEqual(initialTop - 1);
+  expect((await firstLink.boundingBox())!.y).toBeGreaterThan((await header.boundingBox())!.height);
+  await expect(lastLink).toBeInViewport({ ratio: 1 });
+  await expect(outline.getByRole('link', { name: 'Customization and API' })).toHaveAttribute('aria-current', 'location');
+
+  await page.setViewportSize({ width: 1536, height: 550 });
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect.poll(async () => (await menu.boundingBox())!.y).toBeGreaterThanOrEqual(initialTop - 1);
+  await lastLink.scrollIntoViewIfNeeded();
+  await expect(lastLink).toBeInViewport({ ratio: 1 });
+});
+
 test('uses a collapsible guide list and reading links on small screens', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/docs/next');
@@ -101,4 +125,13 @@ test('fits a narrow screen and applies playground settings and reset', async ({ 
   await page.getByRole('button', { name: 'Reset', exact: true }).click();
   await expect(preview).toHaveCount(0);
   await expect(page.getByRole('status')).toHaveText('Ready');
+
+  const violet = page.getByRole('button', { name: 'Violet', exact: true });
+  await violet.click();
+  await expect(violet).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('slider', { name: 'Manual progress' }).fill('42');
+  await expect(preview).toHaveAttribute('aria-valuenow', '42');
+  await expect(preview).toHaveCSS('background-color', 'rgb(139, 92, 246)');
+  await expect(page.getByRole('status')).toHaveText('Manual');
+  await expect(page.locator('#code-example code')).toContainText("color: '#8b5cf6'");
 });

@@ -7,6 +7,9 @@
   --rail: clamp(10rem, 18.06vw, 16.25rem);
   --docs-columns: var(--rail) minmax(0, 1fr) var(--rail);
   --header-height: 4.75rem;
+  --footer-padding-start: 1.5rem;
+  --footer-padding-end: 2.5rem;
+  --footer-line-height: 1.5rem;
   --background: light-dark(#fff, #0b0c10);
   --surface: light-dark(#f8f8f9, #17181e);
   --code: var(--surface);
@@ -86,8 +89,24 @@ pre, code, kbd { font-family: var(--mono); }
 .search-empty { padding: 1rem; color: var(--muted); overflow-wrap: anywhere; }
 
 .docs-grid, .footer-grid { display: grid; grid-template-columns: var(--docs-columns); column-gap: var(--column-gap); }
-.docs-grid { align-items: start; padding-block: 2.5rem 4.5rem; }
-.docs-sidebar, .docs-outline { position: sticky; top: calc(var(--header-height) + 2.5rem); max-height: calc(100dvh - var(--header-height) - 3.5rem); overflow-y: auto; scrollbar-width: thin; }
+.docs-grid {
+  --docs-top-gap: 2.5rem;
+  --docs-bottom-gap: 4.5rem;
+  --docs-sticky-top: calc(var(--header-height) + var(--docs-top-gap));
+  --docs-rail-end-gap: 1rem;
+  --site-footer-height: calc(var(--footer-padding-start) + var(--footer-padding-end) + var(--footer-line-height) + 1px);
+  align-items: start;
+  padding-block: var(--docs-top-gap) var(--docs-bottom-gap);
+}
+.docs-sidebar, .docs-outline {
+  position: sticky;
+  top: var(--docs-sticky-top);
+  max-height: calc(100dvh - var(--docs-sticky-top) - var(--docs-rail-end-gap));
+  /* The rails can scroll alongside the space below the article and beside the footer. */
+  margin-block-end: calc(var(--docs-rail-end-gap) - var(--docs-bottom-gap) - var(--site-footer-height));
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
 .docs-sidebar { grid-column: 1; grid-row: 1; margin-inline: -.75rem; padding: 0 .75rem .25rem; }
 .docs-outline { grid-column: 3; grid-row: 1; }
 .docs-menu, .docs-outline { font-size: .875rem; line-height: 1.5; }
@@ -137,8 +156,8 @@ pre, code, kbd { font-family: var(--mono); }
 .code-block pre, .console-code pre { overflow-x: auto; margin: 0; padding: .9rem 1rem; color: var(--text); font-size: .875rem; line-height: 1.65; }
 .code-block pre:focus-visible { outline-offset: -3px; }
 .hero-console { margin-top: .875rem; overflow: hidden; }
-.console-stage, .playground-display { position: relative; overflow: hidden; }
-.console-stage > .loadline, .playground-display > .loadline, .playground-display > .loadline-spinner { position: absolute; }
+.console-stage { position: relative; overflow: hidden; }
+.console-stage > .loadline { position: absolute; }
 .preview-rail { height: 2px; }
 .keyword { color: var(--keyword); }
 .literal { color: var(--literal); }
@@ -157,31 +176,16 @@ table { width: 100%; border-collapse: collapse; text-align: left; }
 th, td { padding: .55rem .65rem; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--muted); font-size: .9rem; }
 th { color: var(--text); background: var(--surface); }
 
-.footer-inner { grid-column: 2; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .5rem 1rem; padding-block: 1.5rem 2.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .875rem; }
-.simple-page, .demo { width: min(100% - var(--gutter) * 2, 47.5rem); padding-block: 2.5rem 4.5rem; }
-.simple-page h1, .demo h1 { margin-bottom: .5rem; }
+.footer-inner { grid-column: 2; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .5rem 1rem; padding-block: var(--footer-padding-start) var(--footer-padding-end); border-top: 1px solid var(--line); color: var(--muted); font-size: .875rem; line-height: var(--footer-line-height); }
+.simple-page { width: min(100% - var(--gutter) * 2, 47.5rem); padding-block: 2.5rem 4.5rem; }
+.simple-page h1 { margin-bottom: .5rem; }
 .simple-page > :is(p:not(.eyebrow), .doc-callout) + * { margin-top: 1rem; }
 .simple-page > p:not(.eyebrow) { color: var(--muted); }
-.hero-actions, .playground-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .button { display: inline-flex; min-height: 2.5rem; align-items: center; justify-content: center; padding: .4rem .8rem; border: 1px solid var(--line); border-radius: 7px; font-size: .875rem; font-weight: 650; line-height: 1.4; background: var(--background); color: var(--text); }
 .button.primary { color: var(--button-text); background: var(--button-bg); border-color: var(--button-bg); }
 .button.primary:hover { filter: brightness(.94); }
 .button.secondary:hover { color: var(--accent); border-color: var(--accent); }
-.playground-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, .58fr); align-items: start; gap: 1rem; margin-top: 1.4rem; }
-.playground-main, .playground-controls { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.playground-display { min-height: 12rem; display: grid; place-content: center; padding: 1.2rem; text-align: center; background: var(--surface); }
-.display-value { color: var(--accent); font-size: clamp(2.65rem, 5.25vw, 4rem); letter-spacing: -.065em; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.display-label, .setting, .demo-links { color: var(--muted); }
-.playground-actions { padding: .75rem; border-top: 1px solid var(--line); }
-.playground-controls { padding: .9rem 1rem; }
-.playground-controls h2 { margin-bottom: .65rem; font-size: 1.1rem; }
-.settings-grid { display: grid; gap: .65rem; }
-.setting { display: flex; justify-content: space-between; align-items: center; gap: .5rem; font-size: .875rem; }
-.setting input { accent-color: var(--accent); }
-.setting input[type=range] { width: min(49%, 8rem); }
-.setting input[type=checkbox] { width: 17px; height: 17px; }
-.setting input[type=color] { width: 2.5rem; border: 1px solid var(--line); background: var(--background); border-radius: 5px; }
-.demo-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: .75rem; margin-top: 1rem; }
 
 @media (max-width: 1040px) {
   :root { --docs-columns: var(--rail) minmax(0, 1fr); }
@@ -209,7 +213,6 @@ th { color: var(--text); background: var(--surface); }
   .docs-menu-mobile .docs-menu { padding-top: .8rem; }
   .docs-content h2 { margin-top: 2rem; }
   .docs-pager { margin-top: 2.75rem; }
-  .playground-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 :is(.docs-menu-mobile, .outline-mobile) { padding: .5rem .75rem; border: 1px solid var(--line); border-radius: 8px; background: var(--background); }

@@ -52,10 +52,11 @@ export function DocsOutline({ sections }: { sections: Section[] }) {
 
     function update() {
       const offset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-      const clicked = targets.find(({ id }) => window.location.hash === `#${id}`);
-      const atEnd = Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight;
-      const nearest = targets.findLast((target) => target.getBoundingClientRect().top <= offset + 20);
-      setActive((atEnd && clicked ? clicked : nearest)?.id ?? 'top');
+      const atEnd = window.scrollY > 0 && Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight;
+      const target = atEnd
+        ? targets.find((section) => window.location.hash === `#${section.id}` && section.getBoundingClientRect().top >= offset - 1) ?? targets.at(-1)
+        : targets.findLast((section) => section.getBoundingClientRect().top <= offset + 20);
+      setActive(target?.id ?? 'top');
     }
 
     function scheduleUpdate() {
